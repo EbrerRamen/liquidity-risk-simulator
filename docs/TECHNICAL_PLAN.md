@@ -313,6 +313,8 @@ liquidity-risk-simulator/
 - Synthetic provenance: master-data tables carry `is_synthetic BOOLEAN NOT NULL DEFAULT false`. The seeder sets it to `true` and records a `seed_runs` row.
 - Deletion: FKs are `ON DELETE RESTRICT`. Master data is archived with `is_active = false` when referenced. Deals are *cancelled*, never deleted.
 - Extensions: `pg_trgm` for fuzzy search on names and references.
+- UUID keys come from PostgreSQL 18's `uuidv7()`: time-ordered, so new rows append to the index instead of scattering across it.
+- Migrations arrive with the phase that needs the tables: the initial migration (M2.2) holds everything in part A plus `users`, `refresh_tokens`, `audit_logs`, `app_settings`, `seed_runs` and `synthetic_labels`. The stress-testing and ML tables in part B get their own migrations in Phases 5 and 6.
 
 ### 3.2 ER diagram, part A: core financial domain
 
@@ -351,6 +353,7 @@ erDiagram
         date rate_date "unique with currency"
         numeric rate_to_base "base units per 1 unit, > 0"
         varchar source "SYNTHETIC / MANUAL"
+        uuid created_by FK "nullable, set on manual entry"
     }
     COUNTERPARTIES {
         uuid id PK
@@ -401,6 +404,7 @@ erDiagram
         numeric settled_amount "nullable"
         date actual_date "nullable"
         varchar status "PROJECTED / SETTLED / FAILED / CANCELLED"
+        text note "nullable, recorded on settlement or failure"
         boolean is_synthetic
         int version
     }
@@ -411,6 +415,8 @@ erDiagram
         varchar account_type "NOSTRO / CENTRAL_BANK_RESERVE"
         numeric opening_balance
         date opening_date
+        boolean is_synthetic
+        int version
     }
     FUNDING_SOURCES {
         uuid id PK
@@ -481,6 +487,7 @@ erDiagram
         int failed_login_count
         timestamptz locked_until
         timestamptz last_login_at
+        int version
     }
     REFRESH_TOKENS {
         uuid id PK
@@ -589,6 +596,7 @@ erDiagram
         varchar action "CREATE / UPDATE / DELETE / LOGIN / LOGIN_FAILED / EXECUTE / TRAIN / EXPORT ..."
         varchar entity_type
         varchar entity_id
+        text summary "one line, shown in the audit log screen"
         jsonb changes "before/after diff"
         varchar request_id
         inet ip_address
@@ -599,6 +607,8 @@ erDiagram
         char base_currency
         numeric min_liquidity_buffer
         boolean include_facilities_default
+        uuid updated_by FK
+        int version
     }
     SEED_RUNS {
         uuid id PK

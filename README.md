@@ -36,6 +36,7 @@ Needs [uv](https://docs.astral.sh/uv/) and Docker Desktop. From the repository r
 docker compose up -d db                    # PostgreSQL 18 on 127.0.0.1:5432
 cd backend
 uv sync
+uv run alembic upgrade head                # create or update the schema
 uv run uvicorn app.main:app --reload       # API docs: http://localhost:8000/api/docs
 ```
 

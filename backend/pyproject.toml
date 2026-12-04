@@ -5,6 +5,7 @@ description = "Liquidity Risk Simulator API: FastAPI, SQLAlchemy and the financi
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
 dependencies = [
+    "alembic>=1.20.1",
     "fastapi>=0.165.0",
     "psycopg[binary]>=3.3.9",
     "pydantic-settings>=2.16.3",
@@ -46,6 +47,12 @@ select = [
 
 [tool.ruff.lint.isort]
 known-first-party = ["app"]
+# The library, not the migrations folder of the same name.
+known-third-party = ["alembic"]
+
+[tool.ruff.lint.pep8-naming]
+# SQLAlchemy declared_attr methods receive the class, like classmethods.
+classmethod-decorators = ["sqlalchemy.orm.declared_attr", "sqlalchemy.orm.declared_attr.directive"]
 
 [tool.mypy]
 python_version = "3.13"

@@ -15,10 +15,21 @@ Then from `backend/`:
 
 ```sh
 uv sync                                   # create .venv with the locked dependencies
+uv run alembic upgrade head               # create or update the schema
 uv run uvicorn app.main:app --reload      # http://localhost:8000/api/docs
 ```
 
 With the frontend dev server running, the app reaches the API through Vite's `/api` proxy.
+
+## Schema changes
+
+Models live in `app/models/`, migrations in `alembic/versions/`. After changing a model:
+
+```sh
+uv run alembic revision --autogenerate -m "describe the change"
+```
+
+Review the generated file by hand before applying it: autogenerate misses extensions, triggers, data and renamed columns. `tests/integration/test_migrations.py` fails if the models and the migrations ever disagree.
 
 ## Checks
 

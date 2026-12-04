@@ -18,7 +18,7 @@ class Settings(BaseSettings):
 
     app_env: Literal["development", "test", "production"] = "development"
     log_level: str = "INFO"
-    database_url: str = "postgresql+psycopg://lrs:lrs@localhost:5432/lrs"
+    database_url: str = "postgresql+psycopg://lrs:lrs@127.0.0.1:5432/lrs"
     jwt_secret: SecretStr = SecretStr(DEV_JWT_SECRET)
 
     @model_validator(mode="after")

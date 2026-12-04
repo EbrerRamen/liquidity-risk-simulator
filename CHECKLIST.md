@@ -10,7 +10,7 @@ The frontend is being built ahead of the backend. Every screen reads from an in-
 
 No Phase 3 milestone is marked done, because each exit criterion in §7 needs the real API and seeded data. The sub-items under each `[~]` milestone show which parts are built.
 
-**Next up:** finish M2.1 by pushing, so CI runs on GitHub, then M2.2 (ORM models, first Alembic migration, reference data, app settings). Every Phase 3 screen exists against the mock API, so the backend comes before any Phase 4 screens; that way the §5 engines aren't written twice (once in the TypeScript mocks and again in Python).
+**Next up:** M2.3, the security core: sign-in with JWT and rotating refresh tokens, role checks on every route, the audit helper, problem+json errors and request IDs. Every Phase 3 screen exists against the mock API, so the backend comes before any Phase 4 screens; that way the §5 engines aren't written twice (once in the TypeScript mocks and again in Python).
 
 ## Phase 1: Planning
 - [x] Requirements analysis and ambiguity resolutions (§0.3)
@@ -25,13 +25,16 @@ No Phase 3 milestone is marked done, because each exit criterion in §7 needs th
 - [x] Plan reviewed and open questions answered (§9)
 
 ## Phase 2: Backend foundation
-- [~] M2.1 Tooling: monorepo, uv, ruff, mypy, pytest, pre-commit, `.env.example`, CI (lint + tests + Postgres)
+- [x] M2.1 Tooling: monorepo, uv, ruff, mypy, pytest, pre-commit, `.env.example`, CI (lint + tests + Postgres)
   - [x] `backend/`: uv project on Python 3.13, FastAPI app with `/api/v1/health` and `/health/ready`, ruff, mypy (strict), pytest with coverage
   - [x] `docker-compose.yml` with PostgreSQL 18 (`lrs` and `lrs_test` databases), `.env.example`
   - [x] Frontend: ESLint and Vitest, with first tests for decimal parsing, the business-day calendar and number formatting
   - [x] `.pre-commit-config.yaml`; `.github/workflows/ci.yml` (backend with a Postgres service, frontend lint, type-check, test, build)
-  - [ ] CI green on GitHub (exit criterion): runs on the next push
-- [ ] M2.2 Database: ORM models, initial Alembic migration, reference data, app settings
+  - [x] CI green on GitHub (exit criterion)
+- [x] M2.2 Database: ORM models, initial Alembic migration, reference data, app settings
+  - [x] SQLAlchemy models for the 17 Phase 2 tables, with the §3.4 checks, partial and trigram indexes, and optimistic locking
+  - [x] Initial migration: pg_trgm, the append-only trigger on `audit_logs`, 7 currencies, 15 countries, the settings row
+  - [x] Tests: upgrade, downgrade and upgrade again on a fresh database (exit criterion); models and migration match; the database enforces its rules
 - [ ] M2.3 Security core: JWT auth, refresh rotation, RBAC, audit helper, problem+json errors, request IDs
 - [ ] M2.4 CRUD APIs for all master data, plus the deal schedule engine (day count, Modified Following)
 - [ ] M2.5 Synthetic data generator and `lrs seed` (reproducible, under 60s)
