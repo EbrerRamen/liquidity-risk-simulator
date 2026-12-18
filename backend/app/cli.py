@@ -3,12 +3,20 @@
 create-admin --email admin@example.com --name "Alex Admin"
     Creates an admin account. Prompts for the password (or reads it from
     LRS_ADMIN_PASSWORD), so it never appears in shell history.
+
+seed [--seed 42] [--reference-date 2026-11-12] [--small] [--reset]
+    Generates the synthetic dataset and loads it, replacing all master data
+    (users and the audit trail are kept). --reset confirms replacing existing
+    data. With LRS_DEMO_PASSWORD set, also creates the three demo accounts.
 """
 
 import argparse
 import getpass
 import os
 import sys
+import time
+from dataclasses import replace
+from datetime import date
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -59,15 +67,53 @@ def create_admin(email: str, name: str) -> None:
     print(f"Created admin {email}.")
 
 
+def seed(seed_value: int, reference_date: date | None, small: bool, reset: bool) -> None:
+    from app.synthetic.config import SMALL, SeedConfig
+    from app.synthetic.generator import generate
+    from app.synthetic.loader import DEMO_PASSWORD_ENV, SeedRefused, load
+
+    config = replace(SMALL if small else SeedConfig(), seed=seed_value)
+    if reference_date:
+        config = replace(config, reference_date=reference_date)
+    started = time.perf_counter()
+    dataset = generate(config)
+    generated = time.perf_counter() - started
+    engine = make_engine(get_settings().database_url)
+    try:
+        with engine.begin() as conn:
+            result = load(conn, dataset, config, reset=reset)
+    except SeedRefused as e:
+        sys.exit(str(e))
+    finally:
+        engine.dispose()
+    print(f"Seeded in {time.perf_counter() - started:.1f}s (generate {generated:.1f}s, load {result.seconds:.1f}s)")
+    print(f"  seed {config.seed}, reference date {config.reference_date}, dataset {result.fingerprint}")
+    for table, n in result.row_counts.items():
+        print(f"  {table:28} {n:>8,}")
+    if result.demo_users:
+        print(f"  demo accounts created: {', '.join(result.demo_users)}")
+    elif not os.environ.get(DEMO_PASSWORD_ENV):
+        print(f"  no demo accounts created: set {DEMO_PASSWORD_ENV} to create admin@, analyst@ and viewer@lrs.local")
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="python -m app.cli")
     commands = parser.add_subparsers(dest="command", required=True)
     admin = commands.add_parser("create-admin", help="create an admin account")
     admin.add_argument("--email", required=True)
     admin.add_argument("--name", required=True)
+    seeding = commands.add_parser("seed", help="generate and load the synthetic dataset")
+    seeding.add_argument("--seed", type=int, default=42)
+    seeding.add_argument(
+        "--reference-date", type=date.fromisoformat, default=None, help="the business date to generate around (YYYY-MM-DD)"
+    )
+    seeding.add_argument("--small", action="store_true", help="a few months of data, for a quick look")
+    seeding.add_argument("--reset", action="store_true", help="confirm replacing existing master data")
     args = parser.parse_args(argv)
     if args.command == "create-admin":
         create_admin(args.email, args.name)
+    elif args.command == "seed":
+        seed(args.seed, args.reference_date, args.small, args.reset)
 
 
 if __name__ == "__main__":

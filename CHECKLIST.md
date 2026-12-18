@@ -4,13 +4,15 @@ Living checklist. Update it at the end of every milestone. Details for each item
 
 Legend: `[x]` done · `[ ]` to do · `[~]` in progress
 
-## Current state (2026-11-26)
+## Current state (2026-12-18)
 
-The frontend is being built ahead of the backend. Every screen reads from an in-browser mock API in `frontend/src/mocks/`, which follows the §4 contract and the §5 formulas and keeps its data in `sessionStorage`. The functions in `frontend/src/api/` call the mocks directly, so when the backend exists only their bodies change. There is no `backend/` directory yet.
+The frontend is being built ahead of the backend. Every screen reads from an in-browser mock API in `frontend/src/mocks/`, which follows the §4 contract and the §5 formulas and keeps its data in `sessionStorage`. The functions in `frontend/src/api/` call the mocks directly, so switching to the backend changes only their bodies.
+
+The backend's Phase 2 is done: the master-data APIs, auth and roles, the audit trail, and a seeded synthetic dataset. None of the screens use it yet.
 
 No Phase 3 milestone is marked done, because each exit criterion in §7 needs the real API and seeded data. The sub-items under each `[~]` milestone show which parts are built.
 
-**Next up:** M2.5, the synthetic data generator and `lrs seed`, so the real API has data. Then the frontend moves from the mock API to the real one, screen by screen (see the notes under M3.3). Every Phase 3 screen exists against the mock API, so the backend comes before any Phase 4 screens; that way the §5 engines aren't written twice (once in the TypeScript mocks and again in Python).
+**Next up:** the frontend moves from the mock API to the real one, screen by screen (see the notes under M3.3), now that `seed` fills the database. The dashboard waits for its M3.4 endpoints. Every Phase 3 screen exists against the mock API, so the backend comes before any Phase 4 screens; that way the §5 engines aren't written twice (once in the TypeScript mocks and again in Python).
 
 ## Phase 1: Planning
 - [x] Requirements analysis and ambiguity resolutions (§0.3)
@@ -46,7 +48,11 @@ No Phase 3 milestone is marked done, because each exit criterion in §7 needs th
   - [x] Counterparties (with exposure, summary, rating history), deals (booking, preview, amendment, cancel), cash flows (manual flows, settle, fail, cancel)
   - [x] Every mutation audited, checked by a scenario covering every write route (exit criterion, part 2)
   - [x] Funding sources, liquid assets, cash accounts, currency exposures, FX rates, users, audit-log endpoint, `/currencies` and `/countries`
-- [ ] M2.5 Synthetic data generator and `lrs seed` (reproducible, under 60s)
+- [x] M2.5 Synthetic data generator and `lrs seed` (reproducible, under 60s)
+  - [x] `app/synthetic/`: seeded NumPy generator for counterparties, rating history, FX, deals (schedules from the engine), cash flows with delays and failures, operational flows, positions and labelled anomalies
+  - [x] `python -m app.cli seed`: loads with `COPY`, needs `--reset` to replace data, keeps users and the audit trail, records the run in `seed_runs`; demo users when `LRS_DEMO_PASSWORD` is set
+  - [x] Hash test: same seed, same dataset, across runs, hash seeds and operating systems (exit criterion, part 1)
+  - [x] Full seed in about 10s locally and 17s in CI, tested against the 60s limit (exit criterion, part 2)
 
 ## Phase 3: Frontend foundation
 - [~] M3.1 Design system: tokens, typography, UI primitives, chart wrappers, generated API types

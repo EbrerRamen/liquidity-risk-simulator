@@ -1082,6 +1082,16 @@ This is a balance-sheet simplification with no options, delta or forward revalua
 - **Injected anomalies (~0.5% of flows), labelled in `synthetic_labels`:** amount spikes, duplicate payments, unusual counterparty–currency pairs, structuring (several medium transfers instead of one large one), gradual drift in a counterparty's amounts, and abnormal daily net-outflow surges. Their variety and subtlety make per-type recall informative.
 - **Positions:** deposit pools per currency, 5–8 committed lines, a repo facility, a central-bank facility, about 40 securities, about 40 manual FX positions. Demo users (admin, analyst, viewer) get passwords from environment variables, never hard-coded.
 
+**As built (M2.5, `backend/app/synthetic/`).** `uv run python -m app.cli seed --reset` generates and loads the default dataset in about 10 seconds locally and 17 seconds on a CI runner. The hash test compares a sha256 fingerprint over every generated cell, in load order; it is the same across runs, across `PYTHONHASHSEED` values, and on Windows and Linux. Where it differs from the design above:
+
+- The reference date is `2026-11-12`, matching the frontend mocks, rather than `2026-09-30`.
+- Counterparties come from the 15 countries in the reference data, not about 25. Each currency has one central bank and one sovereign.
+- FX rates are generated for business days only, about 4,700 rows.
+- The generator adds treasury sweeps between currencies, so each cash account's balance at T0 lands exactly on a set target. Without them, three years of random flows drift to implausible balances.
+- Seeding replaces the master data only. Users, sessions and the audit trail survive, and each seed run is recorded in `seed_runs` (configuration and dataset hash) with an audit entry.
+- Seeding over existing data needs `--reset`. `--small` gives a 120-day dataset for tests.
+- Demo users (`admin@`, `analyst@` and `viewer@lrs.local`) are created only when `LRS_DEMO_PASSWORD` is set, and share that password.
+
 ### 6.2 Liquidity forecasting
 
 **Key design choice:** contractual flows (deal schedules, scheduled payroll and tax) are *known*, so they are **not forecast**. The models forecast only the uncertain **behavioural component**, which is daily customer and deposit inflows and outflows per currency. Forecast-augmented projection = contractual schedule + forecast behavioural P50, with an interval.

@@ -31,9 +31,21 @@ uv run alembic revision --autogenerate -m "describe the change"
 
 Review the generated file by hand before applying it: autogenerate misses extensions, triggers, data and renamed columns. `tests/integration/test_migrations.py` fails if the models and the migrations ever disagree.
 
+## Synthetic data
+
+```sh
+LRS_DEMO_PASSWORD="choose-a-password" uv run python -m app.cli seed --reset
+```
+
+In PowerShell: `$env:LRS_DEMO_PASSWORD = "choose-a-password"; uv run python -m app.cli seed --reset`.
+
+This generates three years of synthetic history and a year of forward schedules (seed 42, business date 2026-11-12) and loads it in about 10 seconds. It replaces counterparties, deals, cash flows, positions and FX rates, but keeps users and the audit trail. Without `--reset` it refuses to touch a database that already has data. `--seed N` and `--reference-date YYYY-MM-DD` change the dataset; `--small` makes a 120-day one. It prints the dataset hash: the same options always give the same hash.
+
+With `LRS_DEMO_PASSWORD` set (at least 12 characters), it also creates `admin@lrs.local`, `analyst@lrs.local` and `viewer@lrs.local` with that password, if they don't exist yet.
+
 ## Signing in
 
-Until the seeder (M2.5) creates demo users, create an admin once:
+Sign in as a demo user, or create an admin yourself:
 
 ```sh
 uv run python -m app.cli create-admin --email you@example.com --name "Your Name"
