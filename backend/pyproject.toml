@@ -8,7 +8,9 @@ dependencies = [
     "alembic>=1.20.1",
     "fastapi>=0.165.0",
     "psycopg[binary]>=3.3.9",
+    "pwdlib[argon2]>=0.4.2",
     "pydantic-settings>=2.16.3",
+    "pyjwt>=2.15.1",
     "sqlalchemy>=2.1.9",
     "uvicorn[standard]>=0.54.0",
 ]
@@ -44,6 +46,8 @@ select = [
   "PT",           # pytest style
   "RUF",
 ]
+# Exceptions follow the plan's domain names (NotFound, Conflict), not an "Error" suffix.
+ignore = ["N818"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["app"]

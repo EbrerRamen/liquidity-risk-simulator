@@ -31,6 +31,16 @@ uv run alembic revision --autogenerate -m "describe the change"
 
 Review the generated file by hand before applying it: autogenerate misses extensions, triggers, data and renamed columns. `tests/integration/test_migrations.py` fails if the models and the migrations ever disagree.
 
+## Signing in
+
+Until the seeder (M2.5) creates demo users, create an admin once:
+
+```sh
+uv run python -m app.cli create-admin --email you@example.com --name "Your Name"
+```
+
+It prompts for the password (at least 12 characters), or reads `LRS_ADMIN_PASSWORD`. Then `POST /api/v1/auth/login` with that email and password, and send the returned `access_token` as `Authorization: Bearer ...`; the Swagger page's Authorize button does this for you.
+
 ## Checks
 
 The same commands CI runs:

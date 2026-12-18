@@ -37,6 +37,7 @@ docker compose up -d db                    # PostgreSQL 18 on 127.0.0.1:5432
 cd backend
 uv sync
 uv run alembic upgrade head                # create or update the schema
+uv run python -m app.cli create-admin --email you@example.com --name "Your Name"   # once: prompts for a password
 uv run uvicorn app.main:app --reload       # API docs: http://localhost:8000/api/docs
 ```
 

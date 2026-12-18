@@ -700,6 +700,14 @@ FastAPI publishes OpenAPI at `/api/openapi.json`, Swagger UI at `/api/docs` and 
 
 Auth hardening: argon2id hashing, minimum password length 12, account lockout after 5 failed attempts (15 minutes), 15-minute access tokens, 7-day rotating refresh tokens, refresh endpoint requires a custom header (CSRF mitigation alongside SameSite=Strict), and login attempts are audited.
 
+As built (M2.3):
+
+- The access token only names the user. Role and activation are read from the database on every request, so a role change or deactivation applies at once rather than when the token expires.
+- The refresh token is an httpOnly, SameSite=Strict cookie (`lrs_refresh`) scoped to `/api/v1/auth`. Refresh requires the `X-Requested-With` header. A refresh token that was already rotated, presented again, revokes every session of that user (it was copied).
+- An unknown email gets the same answer and takes the same time as a wrong password. Lockout applies to real accounts only, so five failures do reveal that an email exists; accepted for a simulator.
+- Sign-in bookkeeping (failure count, lock, last sign-in) doesn't bump the user's optimistic-locking version, so an admin's open edit of that user isn't made stale by them signing in.
+- The minimum role of every route is written down in `backend/tests/integration/test_rbac.py`; the test fails if a route is missing from that table or its guard differs.
+
 ### 4.3 Endpoints
 
 **Auth and system**
@@ -708,7 +716,7 @@ Auth hardening: argon2id hashing, minimum password length 12, account lockout af
 |---|---|---|---|
 | POST | `/auth/login` | public | Email + password. Returns access token and sets refresh cookie. |
 | POST | `/auth/refresh` | cookie | Rotate refresh token, issue new access token |
-| POST | `/auth/logout` | any | Revoke refresh token |
+| POST | `/auth/logout` | public | Revoke the refresh token in the cookie; works with an expired access token |
 | GET | `/auth/me` | any | Current user and role |
 | GET/POST | `/users` · PATCH `/users/{id}` | ADMIN | User management (role, activation). Admins can't change their own role or deactivate themselves, and the last active admin can't lose the role (409). |
 | GET | `/health` · `/health/ready` | public | Liveness · readiness (DB check) |

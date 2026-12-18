@@ -3,13 +3,15 @@
 import logging
 from typing import Literal
 
-from fastapi import APIRouter, Request, Response, status
+from fastapi import APIRouter, Depends, Request, Response, status
 from pydantic import BaseModel
 from sqlalchemy import Engine, text
 from sqlalchemy.exc import SQLAlchemyError
 
+from app.api.deps import PUBLIC
+
 log = logging.getLogger(__name__)
-router = APIRouter(prefix="/health", tags=["system"])
+router = APIRouter(prefix="/health", tags=["system"], dependencies=[Depends(PUBLIC)])
 
 
 class Liveness(BaseModel):
