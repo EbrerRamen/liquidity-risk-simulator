@@ -10,7 +10,7 @@ The frontend is being built ahead of the backend. Every screen reads from an in-
 
 No Phase 3 milestone is marked done, because each exit criterion in §7 needs the real API and seeded data. The sub-items under each `[~]` milestone show which parts are built.
 
-**Next up:** M2.4, the CRUD APIs for master data and users, and the deal schedule engine. After that the frontend can move from the mock API to the real one, screen by screen. Every Phase 3 screen exists against the mock API, so the backend comes before any Phase 4 screens; that way the §5 engines aren't written twice (once in the TypeScript mocks and again in Python).
+**Next up:** the second half of M2.4: funding sources, liquid assets, cash accounts, currency exposures, FX rates, users, the audit-log endpoint and reference lists. After that the frontend can move from the mock API to the real one, screen by screen. Every Phase 3 screen exists against the mock API, so the backend comes before any Phase 4 screens; that way the §5 engines aren't written twice (once in the TypeScript mocks and again in Python).
 
 ## Phase 1: Planning
 - [x] Requirements analysis and ambiguity resolutions (§0.3)
@@ -40,7 +40,12 @@ No Phase 3 milestone is marked done, because each exit criterion in §7 needs th
   - [x] Role guards on every route; `/system/info` and `/system/settings` (GET, PATCH with optimistic locking and audit)
   - [x] problem+json errors, request IDs on every response, security headers, JSON logs; `python -m app.cli create-admin`
   - [x] RBAC matrix test: a written-down role table checked against the code and against real requests (exit criterion)
-- [ ] M2.4 CRUD APIs for all master data, plus the deal schedule engine (day count, Modified Following)
+- [~] M2.4 CRUD APIs for all master data, plus the deal schedule engine (day count, Modified Following)
+  - [x] Shared list machinery: paging, allow-listed sorting, filters, search, CSV export (formula-safe), optimistic locking, FX conversion at the business date
+  - [x] Schedule engine (`app/engines/schedule.py`): golden tests in `tests/golden/schedules.json`, also run against the frontend's engine (exit criterion, part 1)
+  - [x] Counterparties (with exposure, summary, rating history), deals (booking, preview, amendment, cancel), cash flows (manual flows, settle, fail, cancel)
+  - [x] Every mutation audited, checked by a scenario covering every write route (exit criterion, part 2)
+  - [ ] Funding sources, liquid assets, cash accounts, currency exposures, FX rates, users, audit-log endpoint, `/currencies` and `/countries`
 - [ ] M2.5 Synthetic data generator and `lrs seed` (reproducible, under 60s)
 
 ## Phase 3: Frontend foundation

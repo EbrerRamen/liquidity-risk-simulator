@@ -740,6 +740,15 @@ As built (M2.3):
 
 Filters (examples). Deals: `counterparty_id, currency, deal_type, direction, settlement_status, maturity_from/to, value_from/to`. Cash flows: `direction, status, category, source, currency, counterparty_id, deal_id, expected_from/to, overdue=true`.
 
+As built (M2.4):
+
+- Multi-value filters are comma-separated (`?currency_code=USD,EUR`). Lists default to 25 rows a page; a page past the end returns the last page. Cash flows take `view=upcoming|overdue|settled|all` (relative to the business date) instead of `overdue=true`; deals take `scope=live|closed|all`.
+- Money leaves rounded to the currency's minor units (D4). Base-currency equivalents use each currency's latest FX rate on or before the business date, and are null while a currency has no rate.
+- `GET /R/export.csv` returns the file itself (`Content-Disposition: attachment`) with an `X-Row-Count` header. Text cells that a spreadsheet would run as a formula are prefixed with `'`.
+- `DELETE /R/{id}` takes `?version=`. Cancelling a deal or a cash flow is `POST /R/{id}/cancel` with `{version}`.
+- Also built: `GET /deals/summary` and `GET /cash-flows/summary`, the totals strips the list screens show.
+- Counterparty `latest_assessment` is null and the `model_band` and `disagreement` filters match nothing until risk assessments exist (Phase 6).
+
 **Dashboard** (all accept `as_of`; date-range filters where meaningful; every chart links to a filtered list for drill-down)
 
 | Path | Returns |
