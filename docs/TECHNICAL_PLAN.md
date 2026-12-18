@@ -748,6 +748,10 @@ As built (M2.4):
 - `DELETE /R/{id}` takes `?version=`. Cancelling a deal or a cash flow is `POST /R/{id}/cancel` with `{version}`.
 - Also built: `GET /deals/summary` and `GET /cash-flows/summary`, the totals strips the list screens show.
 - Counterparty `latest_assessment` is null and the `model_band` and `disagreement` filters match nothing until risk assessments exist (Phase 6).
+- One exception to "admins delete": analysts may delete a currency exposure, which closes a manual FX position (routine work, not destroying master data).
+- An FX rate replaced with `replace: true` is updated in place (same id), marked MANUAL and audited as UPDATE. Generated rates can't be deleted.
+- Deactivating a user revokes their refresh tokens as well. The last active admin can't be demoted or deactivated: every active admin row is locked first, so two admins demoting each other at once run one after the other.
+- `GET /audit-logs` takes `limit` (default 50, max 200) and `from`/`to` as inclusive UTC days; `next_cursor` is the last entry's id.
 
 **Dashboard** (all accept `as_of`; date-range filters where meaningful; every chart links to a filtered list for drill-down)
 

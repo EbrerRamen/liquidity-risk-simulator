@@ -167,3 +167,46 @@ def csv_response(filename: str, header: Sequence[str], rows: Iterable[Sequence[o
         headers={"Content-Disposition": f'attachment; filename="{filename}"', "X-Row-Count": str(count)},
     )
     return response, count
+
+
+def assert_unique(
+    db: Session, column: Any, value: str, except_id: uuid.UUID | None, field: str, message: str, *, case_insensitive: bool = True
+) -> None:
+    """409 duplicate with a field error when another row already has this value."""
+    stmt = select(column).where((func.lower(column) == value.lower()) if case_insensitive else (column == value))
+    if except_id is not None:
+        stmt = stmt.where(column.class_.id != except_id)
+    if db.scalar(stmt.limit(1)) is not None:
+        raise Conflict(message, slug="duplicate", title="Already exists", errors=[FieldError(field=field, message=message)])
+
+
+def apply_changes(db: Session, row: Any, requested: dict[str, Any], actor: User, noun: str, label: str) -> bool:
+    """Set the changed fields, record the diff in the audit log and commit. False when nothing changed."""
+    from app.models.enums import AuditAction
+    from app.services import audit
+
+    changes = audit.diff({k: getattr(row, k) for k in requested}, requested)
+    if not changes:
+        return False
+    for field, (_, value) in changes.items():
+        setattr(row, field, value)
+    row.updated_by = actor.id
+    db.flush()
+    audit.record(
+        db, actor=actor, action=AuditAction.UPDATE, entity_type=noun, entity_id=row.id, summary=f"Updated {label}", changes=changes
+    )
+    db.commit()
+    db.refresh(row)
+    return True
+
+
+def audited_names(db: Session, row: Any) -> dict[str, Any]:
+    """The Audited fields of a response, with names for the authors."""
+    names = user_names(db, row.created_by, row.updated_by)
+    return {
+        "version": row.version,
+        "created_at": row.created_at,
+        "updated_at": row.updated_at,
+        "created_by": names.get(row.created_by) if row.created_by else None,
+        "updated_by": names.get(row.updated_by) if row.updated_by else None,
+    }

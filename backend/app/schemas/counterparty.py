@@ -89,7 +89,7 @@ class RatingHistoryItem(BaseModel):
 class _Fields(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    @field_validator("name", check_fields=False)
+    @field_validator("name", mode="before", check_fields=False)
     @classmethod
     def _strip(cls, v: str | None) -> str | None:
         return v.strip() if isinstance(v, str) else v

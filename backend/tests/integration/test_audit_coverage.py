@@ -104,6 +104,85 @@ def test_every_mutation_is_audited(analyst: As, admin: As, viewer: As, db: Sessi
     to_delete = ok(analyst.post(flows, json=body), 201)
     step(admin, "DELETE", f"{flows}/{{id}}", f"{flows}/{to_delete['id']}", AuditAction.DELETE, 204, params={"version": 1})
 
+    # Positions: the same create / edit / export / delete cycle each. T0 is now 16 Nov 2026.
+    positions: list[tuple[str, dict[str, Any], dict[str, Any], As]] = [
+        (
+            "/api/v1/funding-sources",
+            {
+                "name": "Test line",
+                "funding_type": "COMMITTED_LINE",
+                "currency_code": "USD",
+                "counterparty_id": cp["id"],
+                "available_amount": "1000000.00",
+                "utilized_amount": "0.00",
+            },
+            {"utilized_amount": "250000.00"},
+            admin,
+        ),
+        (
+            "/api/v1/liquid-assets",
+            {
+                "security_id": "US912828ZQ67",
+                "name": "Test Treasury",
+                "asset_class": "GOVT_BOND",
+                "currency_code": "USD",
+                "market_value": "5000000.00",
+                "haircut": "0.02",
+                "maturity_date": "2030-01-15",
+            },
+            {"haircut": "0.03"},
+            admin,
+        ),
+        (
+            "/api/v1/cash-accounts",
+            {
+                "currency_code": "EUR",
+                "name": "EUR nostro",
+                "account_type": "NOSTRO",
+                "opening_balance": "100.00",
+                "opening_date": "2026-11-13",
+            },
+            {"opening_balance": "150.00"},
+            admin,
+        ),
+        (
+            "/api/v1/currency-exposures",
+            {
+                "currency_code": "EUR",
+                "exposure_type": "FX_FORWARD",
+                "position": "LONG",
+                "exposure_amount": "1000000.00",
+                "value_date": "2026-12-16",
+                "description": "Forward hedge",
+            },
+            {"exposure_amount": "900000.00"},
+            analyst,  # analysts close exposures
+        ),
+    ]
+    for url, create, patch, deleter in positions:
+        row = step(analyst, "POST", url, url, AuditAction.CREATE, 201, json=create)
+        step(analyst, "PATCH", f"{url}/{{id}}", f"{url}/{row['id']}", AuditAction.UPDATE, json={**patch, "version": 1})
+        step(viewer, "GET", f"{url}/export.csv", f"{url}/export.csv", AuditAction.EXPORT)
+        step(deleter, "DELETE", f"{url}/{{id}}", f"{url}/{row['id']}", AuditAction.DELETE, 204, params={"version": 2})
+
+    fx = "/api/v1/fx-rates"
+    rate = step(
+        analyst, "POST", fx, fx, AuditAction.CREATE, 201, json={"currency_code": "EUR", "rate_date": "2026-11-16", "rate_to_base": "1.08"}
+    )
+    step(admin, "DELETE", f"{fx}/{{id}}", f"{fx}/{rate['id']}", AuditAction.DELETE, 204)
+
+    users = "/api/v1/users"
+    new_user = step(
+        admin,
+        "POST",
+        users,
+        users,
+        AuditAction.CREATE,
+        201,
+        json={"email": "new.person@lrs.test", "full_name": "New Person", "role": "VIEWER", "password": "long-enough-password"},
+    )
+    step(admin, "PATCH", f"{users}/{{id}}", f"{users}/{new_user['id']}", AuditAction.UPDATE, json={"role": "RISK_ANALYST", "version": 1})
+
     missing = sorted(f"{m} {p}" for m, p in _audited_routes() - covered)
     assert missing == [], "add these writes to the scenario (or to NOT_IN_SCENARIO with a reason)"
 
