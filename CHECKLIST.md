@@ -4,15 +4,11 @@ Living checklist. Update it at the end of every milestone. Details for each item
 
 Legend: `[x]` done · `[ ]` to do · `[~]` in progress
 
-## Current state (2026-12-18)
+## Current state (2026-12-23)
 
-The frontend is being built ahead of the backend. Every screen reads from an in-browser mock API in `frontend/src/mocks/`, which follows the §4 contract and the §5 formulas and keeps its data in `sessionStorage`. The functions in `frontend/src/api/` call the mocks directly, so switching to the backend changes only their bodies.
+The frontend runs on the real API. Sign-in, the eight data screens and the Admin screens read and write the seeded PostgreSQL database through a client typed from the backend's OpenAPI document, so a contract change fails the type-check. Only the dashboard still reads the in-browser sample data in `frontend/src/mocks/`, and says so on screen, until its endpoints exist.
 
-The backend's Phase 2 is done: the master-data APIs, auth and roles, the audit trail, and a seeded synthetic dataset. None of the screens use it yet.
-
-No Phase 3 milestone is marked done, because each exit criterion in §7 needs the real API and seeded data. The sub-items under each `[~]` milestone show which parts are built.
-
-**Next up:** the frontend moves from the mock API to the real one, screen by screen (see the notes under M3.3), now that `seed` fills the database. The dashboard waits for its M3.4 endpoints. Every Phase 3 screen exists against the mock API, so the backend comes before any Phase 4 screens; that way the §5 engines aren't written twice (once in the TypeScript mocks and again in Python).
+**Next up:** M3.4, the dashboard endpoints (SQL aggregates over the seeded data), then Phase 4's calculation engine. The dashboard's mock already follows the §5 formulas, so its endpoints have a reference to match.
 
 ## Phase 1: Planning
 - [x] Requirements analysis and ambiguity resolutions (§0.3)
@@ -55,31 +51,28 @@ No Phase 3 milestone is marked done, because each exit criterion in §7 needs th
   - [x] Full seed in about 10s locally and 17s in CI, tested against the 60s limit (exit criterion, part 2)
 
 ## Phase 3: Frontend foundation
-- [~] M3.1 Design system: tokens, typography, UI primitives, chart wrappers, generated API types
+- [x] M3.1 Design system: tokens, typography, UI primitives, chart wrappers, generated API types
   - [x] Vite, TypeScript, Tailwind v4, tokens, typography, UI primitives, Recharts chart wrappers
   - [x] Component gallery at `/design-system` (development builds only)
-  - [ ] Generated API types. `frontend/src/api/types.ts` is written by hand until the backend publishes OpenAPI.
-- [~] M3.2 App shell, auth flow, role-aware navigation
+  - [x] Generated API types: `python -m app.cli openapi` writes `frontend/openapi.json`, `npm run gen:api` turns it into `src/api/schema.ts`; tests in both halves fail when either is stale
+- [x] M3.2 App shell, auth flow, role-aware navigation
   - [x] Sign-in page, app shell, sidebar, top bar with breadcrumb, role-aware navigation and route guards
-  - [x] Session restored on reload, access token refreshed before expiry (against the mock `/auth/refresh`)
+  - [x] Session restored on reload, access token refreshed before expiry (httpOnly refresh cookie); a request that meets an expired token refreshes once and retries
   - [x] Edit actions hidden from viewers
   - [x] Error boundary: a failing page is replaced inside the shell; a full-page fallback covers the shell itself
   - [x] Users screen (`/admin/users`): create, edit name and role, deactivate and reactivate; admins can't demote or deactivate themselves or the last admin
-  - [x] Settings screen (`/admin/settings`): simulation business date (moves every mock calculation), minimum liquidity buffer, facilities default
-  - [ ] Working against the real auth API
-- [~] M3.3 Data management screens (tables, filters, forms, drawers, CSV export)
+  - [x] Settings screen (`/admin/settings`): simulation business date (moves every as-of calculation), minimum liquidity buffer, facilities default
+  - [x] Working against the real auth API (exit criterion)
+- [x] M3.3 Data management screens (tables, filters, forms, drawers, CSV export)
   - [x] Shared list, detail and editor components: paging, sorting, filters, search, detail drawers, zod-validated forms, CSV export
   - [x] Counterparties, MM deals (with schedule preview), cash flows, funding sources, liquid assets, cash accounts, currency exposures, FX rates
   - [x] Audit Log screen (`/admin/audit`): cursor-paged, filters by user, action, record type and date, field-level diffs; sign-ins are audited
-  - [ ] Full CRUD against the real API and seeded data (exit criterion). When switching `frontend/src/api/` from the mocks:
-    - CSV exports return the file itself (filename in `Content-Disposition`, count in `X-Row-Count`), not `{filename, csv, rows}`
-    - base-currency fields (`*_base`, exposure `rate` and `base_equivalent`) and the settings' `earliest_business_date` can be null
-    - refresh needs the `X-Requested-With` header; `DELETE` takes `?version=`; cancel endpoints take `{version}`
+  - [x] Full CRUD against the real API and seeded data (exit criterion): every screen checked in a browser as viewer, analyst and admin
 - [~] M3.4 Dashboard v1 (SQL aggregates, date-range filter, drill-down)
   - [x] KPIs, cash history, projection, flows, maturity, concentration and risk charts, maturities table, findings
   - [x] Horizon, lookback and currency filters kept in the URL, drill-down links to the data screens
   - [x] Loading, empty and error states
-  - [ ] Figures from SQL aggregates in the real API (exit criterion)
+  - [ ] Figures from SQL aggregates in the real API (exit criterion). Until then the dashboard shows the in-browser sample data, with a notice
 
 ## Phase 4: Financial calculation engine
 - [ ] M4.1 Core position engine plus worked-example golden test plus Hypothesis invariants

@@ -130,8 +130,8 @@ def _filtered(stmt: Select[Any], f: s.CounterpartyFilters) -> Select[Any]:
     return stmt
 
 
-def _exposure(ctx: Context, funding: Decimal | None, credit: Decimal | None) -> s.Exposure:
-    return s.Exposure(
+def _exposure(ctx: Context, funding: Decimal | None, credit: Decimal | None) -> s.CounterpartyExposure:
+    return s.CounterpartyExposure(
         funding=ctx.money(funding or Decimal(0), ctx.base_currency),
         credit=ctx.money(credit or Decimal(0), ctx.base_currency),
         currency=ctx.base_currency,

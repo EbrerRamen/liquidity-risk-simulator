@@ -8,15 +8,22 @@ seed [--seed 42] [--reference-date 2026-11-12] [--small] [--reset]
     Generates the synthetic dataset and loads it, replacing all master data
     (users and the audit trail are kept). --reset confirms replacing existing
     data. With LRS_DEMO_PASSWORD set, also creates the three demo accounts.
+
+openapi [--out ../frontend/openapi.json]
+    Writes the API's OpenAPI document, from which the frontend generates its
+    types (`npm run gen:api`). Prints it when --out is omitted.
 """
 
 import argparse
 import getpass
+import json
 import os
 import sys
 import time
 from dataclasses import replace
 from datetime import date
+from pathlib import Path
+from typing import Any
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -96,6 +103,22 @@ def seed(seed_value: int, reference_date: date | None, small: bool, reset: bool)
         print(f"  no demo accounts created: set {DEMO_PASSWORD_ENV} to create admin@, analyst@ and viewer@lrs.local")
 
 
+def openapi_document() -> dict[str, Any]:
+    """The OpenAPI document, as the frontend's generated types expect it."""
+    from app.main import app
+
+    return app.openapi()
+
+
+def write_openapi(out: Path | None) -> None:
+    text = json.dumps(openapi_document(), indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+    if out is None:
+        sys.stdout.write(text)
+    else:
+        out.write_text(text, encoding="utf-8", newline="\n")
+        print(f"wrote {out}")
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="python -m app.cli")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -109,11 +132,15 @@ def main(argv: list[str] | None = None) -> None:
     )
     seeding.add_argument("--small", action="store_true", help="a few months of data, for a quick look")
     seeding.add_argument("--reset", action="store_true", help="confirm replacing existing master data")
+    spec = commands.add_parser("openapi", help="write the OpenAPI document")
+    spec.add_argument("--out", type=Path, default=None)
     args = parser.parse_args(argv)
     if args.command == "create-admin":
         create_admin(args.email, args.name)
     elif args.command == "seed":
         seed(args.seed, args.reference_date, args.small, args.reset)
+    elif args.command == "openapi":
+        write_openapi(args.out)
 
 
 if __name__ == "__main__":

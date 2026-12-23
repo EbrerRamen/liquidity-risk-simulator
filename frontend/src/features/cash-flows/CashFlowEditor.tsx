@@ -10,7 +10,7 @@ import { Field, Input, MoneyInput, SegmentedControl, Select, useToast } from "@/
 import { shiftDays } from "@/lib/calendar";
 import { isDecimal } from "@/lib/decimal";
 import { formatDate } from "@/lib/format";
-import { CF_CATEGORY_LABEL, CURRENCY_LIST, CURRENCY_NAME, MANUAL_CF_CATEGORIES } from "@/mocks/reference";
+import { asCurrencyCode, CF_CATEGORY_LABEL, CURRENCY_LIST, currencyName, MANUAL_CF_CATEGORIES, type CashFlowCategory } from "@/lib/reference";
 import { CounterpartyOptions, useCounterpartyOptions, useWrite } from "../data-shared/shared";
 
 const FIELDS = ["direction", "category", "currency_code", "amount", "expected_date", "counterparty_id"] as const;
@@ -18,7 +18,7 @@ const FIELDS = ["direction", "category", "currency_code", "amount", "expected_da
 function schemaFor(t0: string) {
   return z.object({
     direction: z.enum(["IN", "OUT"]),
-    category: z.enum(MANUAL_CF_CATEGORIES as unknown as [string, ...string[]], { error: "Choose a category" }),
+    category: z.enum(MANUAL_CF_CATEGORIES as [CashFlowCategory, ...CashFlowCategory[]], { error: "Choose a category" }),
     currency_code: z.enum(CURRENCY_LIST, { error: "Choose a currency" }),
     amount: z.string().refine((v) => isDecimal(v) && Number(v) > 0, { error: "Enter an amount above zero" }),
     expected_date: z
@@ -52,7 +52,7 @@ function CashFlowForm({
     resolver: zodResolver(schemaFor(system.businessDate)),
     mode: "onTouched",
     defaultValues: entity
-      ? { direction: entity.direction, category: entity.category, currency_code: entity.currency_code, amount: entity.amount, expected_date: entity.expected_date, counterparty_id: entity.counterparty_id ?? "" }
+      ? { direction: entity.direction, category: entity.category, currency_code: asCurrencyCode(entity.currency_code), amount: entity.amount, expected_date: entity.expected_date, counterparty_id: entity.counterparty_id ?? "" }
       : { direction: "IN", category: "CUSTOMER", currency_code: "USD", amount: "", expected_date: shiftDays(system.businessDate, 1), counterparty_id: "" },
   });
   const { register, control, handleSubmit, formState, setError, watch } = form;
@@ -104,7 +104,7 @@ function CashFlowForm({
             <Select {...p} {...register("currency_code")}>
               {CURRENCY_LIST.map((c) => (
                 <option key={c} value={c}>
-                  {c} · {CURRENCY_NAME[c]}
+                  {c} · {currencyName(c)}
                 </option>
               ))}
             </Select>

@@ -28,7 +28,7 @@ class Assessment(BaseModel):
     as_of: date
 
 
-class Exposure(BaseModel):
+class CounterpartyExposure(BaseModel):
     """Base-currency equivalents. Funding: borrowed principal plus utilised funding. Credit: lent principal plus securities issued."""
 
     funding: Decimal
@@ -46,7 +46,7 @@ class CounterpartyItem(BaseModel):
     is_active: bool
     #: The model's latest risk assessment. Always null until the scoring model exists (Phase 6).
     latest_assessment: Assessment | None
-    exposure: Exposure
+    exposure: CounterpartyExposure
     open_deals: int
     updated_at: datetime
     version: int
@@ -74,7 +74,7 @@ class PaymentBehaviour(BaseModel):
 class CounterpartySummary(BaseModel):
     counterparty_id: uuid.UUID
     as_of: date
-    exposure: Exposure
+    exposure: CounterpartyExposure
     open_deals: int
     cash_flows: int
     payment_behaviour: PaymentBehaviour

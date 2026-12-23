@@ -3,8 +3,11 @@ import { formatCompact, formatMoney, isNegative } from "@/lib/format";
 import { Tooltip } from "./Tooltip";
 
 export interface MoneyProps {
-  /** Decimal string from the API, e.g. "-1250000.00". */
-  value: string;
+  /**
+   * Decimal string from the API, e.g. "-1250000.00". Null for a base-currency
+   * amount whose currency has no FX rate at the business date: shown as a dash.
+   */
+  value: string | null;
   currency: string;
   /** Compact notation (1.25bn) with the exact amount in a tooltip. */
   compact?: boolean;
@@ -29,6 +32,13 @@ export function Money({
   tabular = true,
   className,
 }: MoneyProps) {
+  if (value === null) {
+    return (
+      <Tooltip content={`No ${currency} conversion: the currency has no FX rate at the business date`}>
+        <span className={cn(tabular && "num", "text-fg-faint", className)}>—</span>
+      </Tooltip>
+    );
+  }
   const negative = isNegative(value);
   const positiveDelta = sign === "always" && !negative && Number(value) !== 0;
   const exact = formatMoney(value, currency, { sign });

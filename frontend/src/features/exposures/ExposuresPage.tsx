@@ -28,7 +28,7 @@ import { Alert, Badge, Button, ConfirmDialog, Drawer, Field, IconButton, Input, 
 import { shiftDays } from "@/lib/calendar";
 import { isDecimal } from "@/lib/decimal";
 import { formatCompact, formatDate } from "@/lib/format";
-import { CURRENCY_LIST, CURRENCY_NAME, EXPOSURE_TYPES, EXPOSURE_TYPE_LABEL } from "@/mocks/reference";
+import { CURRENCY_LIST, currencyName, EXPOSURE_TYPES, EXPOSURE_TYPE_LABEL } from "@/lib/reference";
 import { CounterpartyOptions, useCan, useCounterpartyOptions, useWrite } from "../data-shared/shared";
 
 const col = createColumnHelper<ExposureItem>();
@@ -264,7 +264,7 @@ function ExposureEditor({ id, nav }: { id: string | null; nav: PanelNav }) {
           <Field label="Currency" required error={errors.currency_code?.message} hint="USD is the base currency and carries no FX exposure">
             {(p) => (
               <Select {...p} {...register("currency_code")}>
-                {NON_BASE.map((c) => <option key={c} value={c}>{c} · {CURRENCY_NAME[c]}</option>)}
+                {NON_BASE.map((c) => <option key={c} value={c}>{c} · {currencyName(c)}</option>)}
               </Select>
             )}
           </Field>

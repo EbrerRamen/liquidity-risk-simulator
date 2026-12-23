@@ -13,7 +13,7 @@ from app.schemas.common import csv_uuids, csv_values
 def list_entries(db: Session, f: s.AuditFilters) -> s.AuditPage:
     stmt = select(AuditLog, User.full_name).outerjoin(User, User.id == AuditLog.actor_user_id)
     if f.cursor is not None:
-        stmt = stmt.where(AuditLog.id < f.cursor)
+        stmt = stmt.where(AuditLog.id < int(f.cursor))
     if f.actor:
         stmt = stmt.where(AuditLog.actor_user_id.in_(csv_uuids(f.actor)))
     if actions := csv_values(f.action):

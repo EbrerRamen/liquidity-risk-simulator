@@ -8,7 +8,7 @@ import { DetailSection, DetailSkeleton, MetricTile, RecordSection } from "@/comp
 import { Alert, Badge, Button, ConfirmDialog, Drawer, IconButton, Menu, Money, RiskBadge, Skeleton, useToast } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { formatDate, formatPercent } from "@/lib/format";
-import { BAND_LABEL, COUNTERPARTY_TYPE_LABEL, RATINGS, countryName, isInvestmentGrade } from "@/mocks/reference";
+import { BAND_LABEL, COUNTERPARTY_TYPE_LABEL, RATINGS, countryName, isInvestmentGrade } from "@/lib/reference";
 import { useCounterparty, useCounterpartySummary, useDeleteCounterparty, useRatingHistory, useUpdateCounterparty } from "./queries";
 
 function RiskSection({ c, s }: { c: Counterparty; s?: CounterpartySummary }) {

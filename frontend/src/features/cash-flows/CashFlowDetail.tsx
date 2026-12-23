@@ -12,7 +12,7 @@ import { applyServerErrors, DetailSection, DetailSkeleton, FormBanner, KeyValueL
 import { Alert, Button, ConfirmDialog, Dialog, Drawer, Field, IconButton, Input, Menu, Money, MoneyInput, useToast } from "@/components/ui";
 import { isDecimal } from "@/lib/decimal";
 import { formatDate } from "@/lib/format";
-import { CF_CATEGORY_LABEL, CF_SOURCE_LABEL } from "@/mocks/reference";
+import { CF_CATEGORY_LABEL, CF_SOURCE_LABEL } from "@/lib/reference";
 import { CashFlowStatusBadge, FlowDirection, useCan, useWrite } from "../data-shared/shared";
 
 const SETTLE_FIELDS = ["actual_date", "settled_amount", "note"] as const;

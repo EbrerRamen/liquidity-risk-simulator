@@ -2,10 +2,15 @@
  * Audit log API (TECHNICAL_PLAN §4.3): GET /audit-logs, ADMIN only. The log is
  * append-only and large, so it pages by cursor rather than page number (§4.1).
  */
-import { auditLogMock } from "@/mocks/auditLog";
+import { call, http, type QueryOf, type Schemas } from "./client";
 
 export const AUDIT_ACTIONS = ["CREATE", "UPDATE", "DELETE", "CANCEL", "SETTLE", "FAIL", "EXPORT", "LOGIN", "LOGIN_FAILED"] as const;
-export type AuditAction = (typeof AUDIT_ACTIONS)[number];
+export type AuditAction = Schemas["AuditAction"];
+
+// The type-check fails here if the list and the API disagree.
+type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
+const _sameActions: Same<(typeof AUDIT_ACTIONS)[number], AuditAction> = true;
+void _sameActions;
 
 export const AUDIT_ACTION_LABEL: Record<AuditAction, string> = {
   CREATE: "Created",
@@ -31,39 +36,17 @@ export const AUDIT_ENTITY_TYPES: readonly { value: string; label: string; path?:
   { value: "fx rate", label: "FX rate" },
   { value: "user", label: "User", path: "/admin/users" },
   { value: "settings", label: "Settings" },
+  { value: "seed run", label: "Seed run" },
 ];
 
-export interface AuditEntry {
-  id: number;
-  occurred_at: string;
-  /** Null for actions without a signed-in user, such as a failed sign-in. */
-  actor_user_id: string | null;
-  actor_name: string | null;
-  action: AuditAction;
-  entity_type: string;
-  entity_id: string | null;
-  /** One line describing what happened. */
-  summary: string;
-  /** Field-level diff: `{ field: [before, after] }`. */
-  changes: Record<string, [unknown, unknown]> | null;
-  request_id: string | null;
-  ip_address: string | null;
-}
+/**
+ * `actor_user_id` is null for actions without a signed-in user, such as a failed
+ * sign-in. `changes` is the field-level diff: `{ field: [before, after] }`.
+ */
+export type AuditEntry = Omit<Schemas["AuditEntry"], "changes"> & { changes: Record<string, [unknown, unknown]> | null };
 
-export interface AuditFilters {
-  /** Comma-separated user ids. */
-  actor?: string;
-  /** Comma-separated actions. */
-  action?: string;
-  /** Comma-separated entity types. */
-  entity_type?: string;
-  entity_id?: string;
-  /** Inclusive dates (YYYY-MM-DD) on `occurred_at`, UTC. */
-  from?: string;
-  to?: string;
-  cursor?: string;
-  limit?: number;
-}
+/** Comma-separated actors, actions and entity types; `from`/`to` are inclusive UTC dates. */
+export type AuditFilters = QueryOf<"/api/v1/audit-logs">;
 
 /** Cursor page: pass `next_cursor` back as `cursor` for older entries; null at the end. */
 export interface CursorPage<T> {
@@ -72,5 +55,6 @@ export interface CursorPage<T> {
 }
 
 export const auditLogApi = {
-  list: (f: AuditFilters): Promise<CursorPage<AuditEntry>> => auditLogMock.list(f),
+  list: (f: AuditFilters): Promise<CursorPage<AuditEntry>> =>
+    call(http.GET("/api/v1/audit-logs", { params: { query: f } })) as Promise<CursorPage<AuditEntry>>,
 };

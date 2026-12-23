@@ -120,7 +120,7 @@ class AuditFilters(BaseModel):
     entity_id: str | None = None
     from_: date | None = Field(default=None, alias="from", description="Inclusive, on the UTC date of occurred_at")
     to: date | None = None
-    cursor: int | None = Field(default=None, description="next_cursor from the previous page")
+    cursor: str | None = Field(default=None, pattern=r"^[0-9]{1,18}$", description="next_cursor from the previous page; opaque to clients")
     limit: int = Field(default=50, ge=1, le=200)
 
 

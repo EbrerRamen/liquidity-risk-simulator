@@ -5,7 +5,7 @@ import { counterpartiesApi, type CounterpartyFilters, type CounterpartyListItem 
 import { ResourceListPage } from "@/components/data";
 import { Badge, Money, RiskBadge, Tooltip, useToast } from "@/components/ui";
 import { formatDate } from "@/lib/format";
-import { BANDS, BAND_LABEL, COUNTERPARTY_TYPES, COUNTERPARTY_TYPE_LABEL, COUNTRIES, countryName } from "@/mocks/reference";
+import { BANDS, BAND_LABEL, COUNTERPARTY_TYPES, COUNTERPARTY_TYPE_LABEL, COUNTRIES, countryName } from "@/lib/reference";
 import { useCan } from "../data-shared/shared";
 import { CounterpartyDetail } from "./CounterpartyDetail";
 import { CounterpartyEditor } from "./CounterpartyEditor";

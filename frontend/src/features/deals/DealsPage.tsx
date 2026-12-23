@@ -9,7 +9,7 @@ import { ResourceListPage, type ListParams } from "@/components/data";
 import { Money, Skeleton } from "@/components/ui";
 import { daysBetween } from "@/lib/dates";
 import { formatDate, formatPercent } from "@/lib/format";
-import { CURRENCY_LIST, DEAL_STATUSES, DEAL_STATUS_LABEL, DEAL_TYPES, DEAL_TYPE_LABEL } from "@/mocks/reference";
+import { CURRENCY_LIST, DEAL_STATUSES, DEAL_STATUS_LABEL, DEAL_TYPES, DEAL_TYPE_LABEL } from "@/lib/reference";
 import { DealDirection, DealStatusBadge, futurePresets, useCan, useCounterpartyOptions } from "../data-shared/shared";
 import { DealDetail } from "./DealDetail";
 import { DealEditor } from "./DealEditor";

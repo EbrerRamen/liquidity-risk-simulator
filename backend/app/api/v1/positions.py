@@ -162,17 +162,17 @@ def export_exposures(user: CurrentUser, db: DbSession, filters: ExposureFilters)
 
 
 @exposures_router.post("", status_code=status.HTTP_201_CREATED)
-def create_exposure(body: s.ExposureInput, user: AnalystUser, db: DbSession) -> s.Exposure:
+def create_exposure(body: s.ExposureInput, user: AnalystUser, db: DbSession) -> s.CurrencyExposure:
     return exposures.create(db, body, user)
 
 
 @exposures_router.get("/{id}")
-def get_exposure(id: uuid.UUID, _: CurrentUser, db: DbSession) -> s.Exposure:
+def get_exposure(id: uuid.UUID, _: CurrentUser, db: DbSession) -> s.CurrencyExposure:
     return exposures.get_exposure(db, id)
 
 
 @exposures_router.patch("/{id}")
-def update_exposure(id: uuid.UUID, patch: s.ExposurePatch, user: AnalystUser, db: DbSession) -> s.Exposure:
+def update_exposure(id: uuid.UUID, patch: s.ExposurePatch, user: AnalystUser, db: DbSession) -> s.CurrencyExposure:
     return exposures.update(db, id, patch, user)
 
 

@@ -90,11 +90,11 @@ def _item(ctx: Context, e: CurrencyExposure, counterparty_name: str | None, rate
     )
 
 
-def _entity(db: Session, e: CurrencyExposure) -> s.Exposure:
+def _entity(db: Session, e: CurrencyExposure) -> s.CurrencyExposure:
     ctx = context(db)
     name = db.scalar(select(Counterparty.name).where(Counterparty.id == e.counterparty_id)) if e.counterparty_id else None
     rate = rates_at(db, ctx).get(e.currency_code)
-    return s.Exposure(**(_item(ctx, e, name, rate).model_dump() | audited_names(db, e)), is_synthetic=e.is_synthetic)
+    return s.CurrencyExposure(**(_item(ctx, e, name, rate).model_dump() | audited_names(db, e)), is_synthetic=e.is_synthetic)
 
 
 def list_exposures(db: Session, f: s.ExposureFilters) -> Page[s.ExposureItem]:
@@ -106,7 +106,7 @@ def list_exposures(db: Session, f: s.ExposureFilters) -> Page[s.ExposureItem]:
     return Page(items=[_item(ctx, *row) for row in page.rows], total=page.total, page=page.page, page_size=page.page_size)
 
 
-def get_exposure(db: Session, id: uuid.UUID) -> s.Exposure:
+def get_exposure(db: Session, id: uuid.UUID) -> s.CurrencyExposure:
     return _entity(db, get_or_404(db, CurrencyExposure, id, NOUN))
 
 
@@ -162,7 +162,7 @@ def _validate(db: Session, ctx: Context, t: dict[str, Any]) -> None:
     raise_if(errors)
 
 
-def create(db: Session, body: s.ExposureInput, actor: User) -> s.Exposure:
+def create(db: Session, body: s.ExposureInput, actor: User) -> s.CurrencyExposure:
     terms = body.model_dump()
     _validate(db, context(db), terms)
     row = CurrencyExposure(**terms, created_by=actor.id, updated_by=actor.id)
@@ -180,7 +180,7 @@ def create(db: Session, body: s.ExposureInput, actor: User) -> s.Exposure:
     return _entity(db, row)
 
 
-def update(db: Session, id: uuid.UUID, patch: s.ExposurePatch, actor: User) -> s.Exposure:
+def update(db: Session, id: uuid.UUID, patch: s.ExposurePatch, actor: User) -> s.CurrencyExposure:
     row = get_or_404(db, CurrencyExposure, id, NOUN)
     check_version(db, row, patch.version, NOUN)
     merged = {k: getattr(row, k) for k in FIELDS} | patch.model_dump(exclude={"version"}, exclude_unset=True)

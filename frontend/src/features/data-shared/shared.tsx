@@ -1,21 +1,30 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowDownLeft, ArrowUpRight, Lock } from "lucide-react";
 import { counterpartiesApi } from "@/api/counterparties";
+import { MAX_PAGE_SIZE, type Page } from "@/api/types";
 import { useSession } from "@/app/session";
 import type { DateRangePreset, FilterOption } from "@/components/data";
 import { Badge, Tooltip, type Tone } from "@/components/ui";
 import { addDays } from "@/lib/dates";
-import { COUNTERPARTY_TYPE_LABEL, COUNTERPARTY_TYPES, DEAL_STATUS_LABEL, type DealStatus } from "@/mocks/reference";
+import { COUNTERPARTY_TYPE_LABEL, COUNTERPARTY_TYPES, DEAL_STATUS_LABEL, type DealStatus } from "@/lib/reference";
 
 /* ---------- counterparty choices (filters and pickers) ---------- */
+
+/** Every row of a paged list, for pickers that need the whole set (pages hold at most MAX_PAGE_SIZE). */
+export async function listAll<T>(fetchPage: (page: number) => Promise<Page<T>>): Promise<T[]> {
+  const first = await fetchPage(1);
+  const pages = Math.ceil(first.total / first.page_size);
+  const rest = await Promise.all(Array.from({ length: Math.max(0, pages - 1) }, (_, i) => fetchPage(i + 2)));
+  return [first, ...rest].flatMap((p) => p.items);
+}
 
 export function useCounterpartyOptions() {
   const q = useQuery({
     queryKey: ["counterparties", "options"],
-    queryFn: () => counterpartiesApi.list({ status: "all", page_size: 200, sort: "name" }),
+    queryFn: () => listAll((page) => counterpartiesApi.list({ status: "all", page, page_size: MAX_PAGE_SIZE, sort: "name" })),
     staleTime: 5 * 60_000,
   });
-  const all = q.data?.items ?? [];
+  const all = q.data ?? [];
   const filterOptions: FilterOption[] = all.map((c) => ({ value: c.id, label: c.is_active ? c.name : `${c.name} (inactive)` }));
   /** Active counterparties grouped by type, for <optgroup> pickers. */
   const groups = COUNTERPARTY_TYPES.map((t) => ({ label: COUNTERPARTY_TYPE_LABEL[t], items: all.filter((c) => c.is_active && c.counterparty_type === t) })).filter((g) => g.items.length > 0);
@@ -117,24 +126,33 @@ export function DealDirection({ direction }: { direction: "LEND" | "BORROW" }) {
 
 /* ---------- writes ---------- */
 
+/** The record a mutation acted on: an id, or a record carrying one. */
+function idOf(args: unknown): string | number | undefined {
+  if (typeof args === "string" || typeof args === "number") return args;
+  if (args && typeof args === "object" && "id" in args) return (args as { id: string | number }).id;
+  return undefined;
+}
+
 /**
- * A write that refreshes every cached view afterwards. All mock data lives in
- * one database, so a settled flow or cancelled deal changes balances, the
- * projection and the dashboard together; refreshing everything keeps every
- * open screen consistent.
+ * A write that refreshes every cached view afterwards. One write can move
+ * several screens at once (a settled flow changes balances, the deal and the
+ * cash-flow totals), so refreshing everything keeps every open screen consistent.
  */
 export function useWrite<TArgs, TResult>(fn: (args: TArgs) => Promise<TResult>, resource?: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: fn,
-    onSuccess: (result) => {
+    onSuccess: (result, args) => {
       // Store the record the server returned first, so an editor opened straight
       // after a save starts from the saved version rather than a stale copy
       // (which would remount mid-typing or conflict with the user's own save).
       if (resource && result && typeof result === "object" && "id" in result) {
         qc.setQueryData([resource, "detail", (result as { id: string }).id], result);
       }
-      void qc.invalidateQueries();
+      // A delete returns nothing: don't refetch the gone record's own queries
+      // (detail, summary, history) while its drawer closes; they'd only 404.
+      const deleted = result === undefined ? idOf(args) : undefined;
+      void qc.invalidateQueries(deleted === undefined ? undefined : { predicate: (q) => !q.queryKey.includes(deleted) });
     },
   });
 }

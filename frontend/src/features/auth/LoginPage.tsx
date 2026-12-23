@@ -2,16 +2,21 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import { Navigate, useNavigate, useSearchParams } from "react-router";
 import { ArrowRight, DatabaseZap, Droplets, Eye, EyeOff, FlaskConical, Lock, Sparkles } from "lucide-react";
 import { isApiError } from "@/api/problem";
-import { ROLE_LABEL, ROLE_SUMMARY } from "@/app/session";
+import { ROLE_LABEL, ROLE_SUMMARY, type Role } from "@/app/session";
 import { useAuth } from "@/auth/AuthProvider";
 import { safeNext, SessionSplash } from "@/auth/RequireAuth";
 import { BrandMark } from "@/components/layout/Brand";
 import { Alert, Badge, Button, Field, Input } from "@/components/ui";
-import { DEMO_ACCOUNTS, DEMO_PASSWORD } from "@/mocks/auth";
-import { MOCK_APP_VERSION } from "@/mocks/system";
 
-/** Until the backend exists, sign-in is mocked and the demo accounts are listed. */
-const MOCK_AUTH = true;
+/**
+ * The accounts `python -m app.cli seed` creates when LRS_DEMO_PASSWORD is set,
+ * one per role. Their password is whatever that variable held; it is never in the code.
+ */
+const DEMO_ACCOUNTS: { email: string; role: Role }[] = [
+  { email: "viewer@lrs.local", role: "VIEWER" },
+  { email: "analyst@lrs.local", role: "RISK_ANALYST" },
+  { email: "admin@lrs.local", role: "ADMIN" },
+];
 
 type FailureKind = "invalid" | "locked" | "inactive" | "unexpected";
 
@@ -173,11 +178,11 @@ function DemoAccounts({ onPick, disabled }: { onPick: (email: string) => void; d
     <div className="rounded-lg border border-line bg-surface-1">
       <div className="flex items-center justify-between border-b border-line px-3 py-2">
         <span className="eyebrow">Demo accounts</span>
-        <Badge tone="warning">Mock sign-in</Badge>
+        <Badge tone="warning">Synthetic data</Badge>
       </div>
       <ul className="p-1">
         {DEMO_ACCOUNTS.map((a) => (
-          <li key={a.id}>
+          <li key={a.email}>
             <button
               type="button"
               disabled={disabled}
@@ -197,7 +202,8 @@ function DemoAccounts({ onPick, disabled }: { onPick: (email: string) => void; d
         ))}
       </ul>
       <p className="border-t border-line px-3 py-2 text-2xs text-fg-faint">
-        Selecting an account fills the form. Password for all: <span className="font-mono text-fg-muted">{DEMO_PASSWORD}</span>
+        Selecting an account fills the email. The password is the one set in{" "}
+        <span className="font-mono text-fg-muted">LRS_DEMO_PASSWORD</span> when the data was seeded.
       </p>
     </div>
   );
@@ -253,9 +259,9 @@ export function LoginPage() {
 
   const pickDemo = (demoEmail: string) => {
     setEmail(demoEmail);
-    setPassword(DEMO_PASSWORD);
     setFieldErrors({});
     setFailure(null);
+    passwordRef.current?.focus();
   };
 
   const notice = failure ? (
@@ -347,16 +353,14 @@ export function LoginPage() {
               </p>
             </form>
 
-            {MOCK_AUTH && (
-              <div className="mt-8">
-                <DemoAccounts onPick={pickDemo} disabled={submitting} />
-              </div>
-            )}
+            <div className="mt-8">
+              <DemoAccounts onPick={pickDemo} disabled={submitting} />
+            </div>
           </div>
         </div>
 
         <footer className="flex items-center justify-between px-6 pb-5 text-2xs text-fg-faint">
-          <span className="num">v{MOCK_APP_VERSION}</span>
+          <span className="num">v{__APP_VERSION__}</span>
           <span className="lg:hidden">Simulation metrics, not regulatory ratios</span>
         </footer>
       </main>

@@ -1,61 +1,28 @@
-/** Currency exposures API (TECHNICAL_PLAN §4.3, A2). */
-import { exposuresMock } from "@/mocks/exposures";
-import type { CurrencyCode, ExposureType, Position } from "@/mocks/reference";
-import type { Audited, ListQueryParams, Money, Page } from "./types";
+/** Currency exposures API (TECHNICAL_PLAN §4.3, A2). Types are generated from the backend's OpenAPI document. */
+import { call, callVoid, exportCsv, http, type QueryOf, type Schemas } from "./client";
+import type { Page } from "./types";
 
-export interface ExposureFilters extends ListQueryParams {
-  q?: string;
-  currency_code?: string;
-  exposure_type?: string;
-  position?: string;
-  counterparty_id?: string;
-}
+export type ExposureFilters = QueryOf<"/api/v1/currency-exposures">;
+/**
+ * `rate` is S_c(T0), computed at read time; `base_equivalent` is signed (long
+ * positive, short negative). Both are null when the currency has no rate yet.
+ */
+export type ExposureItem = Schemas["ExposureItem"];
+export type Exposure = Schemas["CurrencyExposure"];
+export type ExposureInput = Schemas["ExposureInput"];
+export type ExposurePatch = Schemas["ExposurePatch"];
+export type ExposureSummary = Schemas["ExposureSummary"];
 
-export interface ExposureItem {
-  id: string;
-  currency_code: CurrencyCode;
-  exposure_type: ExposureType;
-  position: Position;
-  exposure_amount: Money;
-  value_date: string | null;
-  counterparty_id: string | null;
-  counterparty_name: string | null;
-  description: string;
-  /** S_c(T0), computed at read time (never stored). */
-  rate: string;
-  /** Signed base equivalent: long positive, short negative. */
-  base_equivalent: Money;
-  version: number;
-}
-
-export interface Exposure extends ExposureItem, Omit<Audited, "version"> {
-  is_synthetic: boolean;
-}
-
-export interface ExposureInput {
-  currency_code: CurrencyCode;
-  exposure_type: ExposureType;
-  position: Position;
-  exposure_amount: Money;
-  value_date: string | null;
-  counterparty_id: string | null;
-  description: string;
-}
-
-export interface ExposureSummary {
-  base_currency: string;
-  as_of: string;
-  items: { currency_code: string; long: Money; short: Money; net: Money; net_base: Money }[];
-  gross_base: Money;
-  net_base: Money;
-}
+const one = (id: string) => ({ params: { path: { id } } });
 
 export const exposuresApi = {
-  list: (f: ExposureFilters): Promise<Page<ExposureItem>> => exposuresMock.list(f),
-  get: (id: string): Promise<Exposure> => exposuresMock.get(id),
-  summary: (f: ExposureFilters): Promise<ExposureSummary> => exposuresMock.summary(f),
-  create: (input: ExposureInput): Promise<Exposure> => exposuresMock.create(input),
-  update: (id: string, patch: Partial<ExposureInput> & { version: number }): Promise<Exposure> => exposuresMock.update(id, patch),
-  remove: (id: string, version: number): Promise<void> => exposuresMock.remove(id, version),
-  exportCsv: (f: ExposureFilters) => exposuresMock.exportCsv(f),
+  list: (f: ExposureFilters): Promise<Page<ExposureItem>> => call(http.GET("/api/v1/currency-exposures", { params: { query: f } })),
+  get: (id: string): Promise<Exposure> => call(http.GET("/api/v1/currency-exposures/{id}", one(id))),
+  summary: (f: ExposureFilters): Promise<ExposureSummary> => call(http.GET("/api/v1/currency-exposures/summary", { params: { query: f } })),
+  create: (input: ExposureInput): Promise<Exposure> => call(http.POST("/api/v1/currency-exposures", { body: input })),
+  update: (id: string, patch: ExposurePatch): Promise<Exposure> =>
+    call(http.PATCH("/api/v1/currency-exposures/{id}", { ...one(id), body: patch })),
+  remove: (id: string, version: number): Promise<void> =>
+    callVoid(http.DELETE("/api/v1/currency-exposures/{id}", { params: { path: { id }, query: { version } } })),
+  exportCsv: (f: ExposureFilters) => exportCsv("/api/v1/currency-exposures/export.csv", f),
 };

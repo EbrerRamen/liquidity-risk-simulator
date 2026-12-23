@@ -9,7 +9,7 @@ import { useSession } from "@/app/session";
 import { ResourceListPage, useListState, type ListParams } from "@/components/data";
 import { Money, Skeleton } from "@/components/ui";
 import { formatCompact, formatDate } from "@/lib/format";
-import { CF_CATEGORIES, CF_CATEGORY_LABEL, CF_SOURCES, CF_SOURCE_LABEL, CURRENCY_LIST } from "@/mocks/reference";
+import { CF_CATEGORIES, CF_CATEGORY_LABEL, CF_SOURCES, CF_SOURCE_LABEL, CURRENCY_LIST } from "@/lib/reference";
 import { CashFlowStatusBadge, FlowDirection, mixedPresets, useCan, useCounterpartyOptions } from "../data-shared/shared";
 import { CashFlowDetail } from "./CashFlowDetail";
 import { CashFlowEditor } from "./CashFlowEditor";

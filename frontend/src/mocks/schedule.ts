@@ -17,15 +17,7 @@ export type DayCount = "ACT_360" | "ACT_365F";
 export type Frequency = "AT_MATURITY" | "MONTHLY" | "QUARTERLY" | "SEMI_ANNUAL";
 export type Direction = "LEND" | "BORROW";
 
-export const DEFAULT_DAY_COUNT: Record<string, DayCount> = {
-  USD: "ACT_360",
-  EUR: "ACT_360",
-  CHF: "ACT_360",
-  GBP: "ACT_365F",
-  JPY: "ACT_365F",
-  AUD: "ACT_365F",
-  SGD: "ACT_365F",
-};
+export { DEFAULT_DAY_COUNT } from "@/lib/reference";
 
 const MONTHS: Record<Frequency, number> = { AT_MATURITY: 0, MONTHLY: 1, QUARTERLY: 3, SEMI_ANNUAL: 6 };
 export const minorUnits = (ccy: string) => (ccy === "JPY" ? 0 : 2);

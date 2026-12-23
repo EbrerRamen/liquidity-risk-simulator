@@ -231,7 +231,7 @@ class ExposureItem(BaseModel):
     version: int
 
 
-class Exposure(ExposureItem, Audited):
+class CurrencyExposure(ExposureItem, Audited):
     is_synthetic: bool
 
 

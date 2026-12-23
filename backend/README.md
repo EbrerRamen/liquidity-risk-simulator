@@ -53,6 +53,17 @@ uv run python -m app.cli create-admin --email you@example.com --name "Your Name"
 
 It prompts for the password (at least 12 characters), or reads `LRS_ADMIN_PASSWORD`. Then `POST /api/v1/auth/login` with that email and password, and send the returned `access_token` as `Authorization: Bearer ...`; the Swagger page's Authorize button does this for you.
 
+## API types for the frontend
+
+The frontend's types are generated from this API's OpenAPI document. After changing a route or schema:
+
+```sh
+uv run python -m app.cli openapi --out ../frontend/openapi.json
+cd ../frontend && npm run gen:api && npm run typecheck
+```
+
+`tests/unit/test_openapi_snapshot.py` fails until `openapi.json` is refreshed, and CI fails if `src/api/schema.ts` is stale.
+
 ## Checks
 
 The same commands CI runs:

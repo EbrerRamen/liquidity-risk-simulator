@@ -7,7 +7,7 @@ import { ACTIVE_SCENARIOS, ANOMALIES_BY_TYPE, BASE_CCY, CURRENCIES, PREVIOUS, ty
 import { businessDate, db, type DealRecord } from "./db";
 import { latency } from "./latency";
 import { cashBalance, maturingDeals, overdueInflows, projectedDaily, ratesAt, securitiesValue, settledDaily } from "./positions";
-import { DEAL_TYPE_LABEL } from "./reference";
+import { DEAL_TYPE_LABEL } from "@/lib/reference";
 
 /* ---------- request / response types (mirror the planned API) ---------- */
 

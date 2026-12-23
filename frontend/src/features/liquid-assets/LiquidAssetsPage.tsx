@@ -28,7 +28,7 @@ import { Alert, Badge, Button, ConfirmDialog, Drawer, Field, IconButton, Input, 
 import { shiftDays } from "@/lib/calendar";
 import { isDecimal } from "@/lib/decimal";
 import { formatDate, formatPercent } from "@/lib/format";
-import { ASSET_CLASSES, ASSET_CLASS_LABEL, CURRENCY_LIST, CURRENCY_NAME, DEFAULT_HAIRCUT, type AssetClass } from "@/mocks/reference";
+import { asCurrencyCode, ASSET_CLASSES, ASSET_CLASS_LABEL, CURRENCY_LIST, currencyName, DEFAULT_HAIRCUT, type AssetClass } from "@/lib/reference";
 import { CounterpartyOptions, useCan, useCounterpartyOptions, useWrite } from "../data-shared/shared";
 
 const col = createColumnHelper<LiquidAssetItem>();
@@ -113,7 +113,7 @@ function AssetDetail({ id, nav }: { id: string; nav: PanelNav }) {
                 <KeyValueList
                   rows={[
                     ["Issuer", a.issuer_counterparty_id ? <Link key="i" to={`/data/counterparties?id=${a.issuer_counterparty_id}`} className="text-accent hover:text-accent-strong">{a.issuer_name}</Link> : "Sovereign or supranational"],
-                    ["Currency", `${a.currency_code} · ${CURRENCY_NAME[a.currency_code]}`],
+                    ["Currency", `${a.currency_code} · ${currencyName(a.currency_code)}`],
                     ["Maturity", formatDate(a.maturity_date)],
                   ]}
                 />
@@ -179,7 +179,7 @@ function AssetEditor({ id, nav }: { id: string | null; nav: PanelNav }) {
     security_id: x.security_id,
     name: x.name,
     asset_class: x.asset_class,
-    currency_code: x.currency_code,
+    currency_code: asCurrencyCode(x.currency_code),
     issuer_counterparty_id: x.issuer_counterparty_id ?? "",
     market_value: x.market_value,
     haircut: x.haircut,
@@ -273,7 +273,7 @@ function AssetEditor({ id, nav }: { id: string | null; nav: PanelNav }) {
           <Field label="Currency" required error={errors.currency_code?.message}>
             {(p) => (
               <Select {...p} {...register("currency_code")}>
-                {CURRENCY_LIST.map((c) => <option key={c} value={c}>{c} · {CURRENCY_NAME[c]}</option>)}
+                {CURRENCY_LIST.map((c) => <option key={c} value={c}>{c} · {currencyName(c)}</option>)}
               </Select>
             )}
           </Field>

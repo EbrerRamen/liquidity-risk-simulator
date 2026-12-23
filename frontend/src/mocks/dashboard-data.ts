@@ -10,9 +10,9 @@
  * direction gives the sign.
  */
 
-import type { Band, CounterpartyType, DealType } from "./reference";
+import type { Band, CounterpartyType, DealType } from "@/lib/reference";
 
-export type { Band } from "./reference";
+export type { Band } from "@/lib/reference";
 
 /**
  * The seed's reference date: the business date the synthetic data is generated

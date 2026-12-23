@@ -13,7 +13,7 @@ import { Alert, Badge, Button, Card, ConfirmDialog, Drawer, EmptyState, ErrorSta
 import { isBusinessDay, shiftDays, weekendMessage } from "@/lib/calendar";
 import { cn } from "@/lib/cn";
 import { formatDate, formatPercent } from "@/lib/format";
-import { CURRENCY_LIST, CURRENCY_NAME, type CurrencyCode } from "@/mocks/reference";
+import { CURRENCY_LIST, currencyName, type CurrencyCode } from "@/lib/reference";
 import { useCan, useWrite } from "../data-shared/shared";
 
 const NON_BASE: readonly CurrencyCode[] = CURRENCY_LIST.filter((c) => c !== "USD");
@@ -61,7 +61,7 @@ function HistoryDrawer({ ccy, onClose }: { ccy: CurrencyCode; onClose: () => voi
 
   return (
     <>
-      <Drawer open width="lg" onClose={onClose} title={`${ccy} · ${CURRENCY_NAME[ccy]}`} subtitle={`USD per 1 ${ccy}, ${rows.length} business-day rates${manual ? ` · ${manual} entered manually` : ""}`}>
+      <Drawer open width="lg" onClose={onClose} title={`${ccy} · ${currencyName(ccy)}`} subtitle={`USD per 1 ${ccy}, ${rows.length} business-day rates${manual ? ` · ${manual} entered manually` : ""}`}>
         {q.isPending ? (
           <div className="p-5">
             <Skeleton className="h-64 w-full" />
@@ -251,7 +251,7 @@ function AddRateDrawer({ initialCcy, onClose, onSaved }: { initialCcy: CurrencyC
           <Field label="Currency" required>
             {(p) => (
               <Select {...p} value={ccy} onChange={(e) => { setCcy(e.target.value as CurrencyCode); setReplace(false); }}>
-                {NON_BASE.map((c) => <option key={c} value={c}>{c} · {CURRENCY_NAME[c]}</option>)}
+                {NON_BASE.map((c) => <option key={c} value={c}>{c} · {currencyName(c)}</option>)}
               </Select>
             )}
           </Field>
@@ -356,7 +356,7 @@ export function FxRatesPage() {
                 <Tr key={r.currency_code} className={cn("cursor-pointer", open === r.currency_code && "bg-accent-soft")} onClick={() => set({ ccy: r.currency_code, new: null }, true)}>
                   <Td>
                     <button type="button" className="rounded-sm text-left hover:underline" onClick={(e) => { e.stopPropagation(); set({ ccy: r.currency_code, new: null }, true); }}>
-                      <span className="font-mono text-xs font-medium text-accent-strong">{r.currency_code}</span> <span className="text-fg-muted max-sm:hidden">{CURRENCY_NAME[r.currency_code]}</span>
+                      <span className="font-mono text-xs font-medium text-accent-strong">{r.currency_code}</span> <span className="text-fg-muted max-sm:hidden">{currencyName(r.currency_code)}</span>
                     </button>
                   </Td>
                   <Td numeric className="font-medium">{fmtRate(r.rate_to_base, r.currency_code)}</Td>

@@ -42,7 +42,7 @@ import type {
   SettingsRecord,
   UserRecord,
 } from "./db";
-import { DEFAULT_HAIRCUT, RATINGS, type AssetClass, type Band, type CashFlowCategory, type CounterpartyType, type DealType, type InterestFrequency, type Rating } from "./reference";
+import { DEFAULT_HAIRCUT, RATINGS, type AssetClass, type Band, type CashFlowCategory, type CounterpartyType, type DealType, type InterestFrequency, type Rating } from "@/lib/reference";
 import { buildSchedule, DEFAULT_DAY_COUNT, following, isBusinessDay, minorUnits, shiftDays } from "./schedule";
 
 /** Bump when the seed or record shapes change, so stale session copies are discarded. */

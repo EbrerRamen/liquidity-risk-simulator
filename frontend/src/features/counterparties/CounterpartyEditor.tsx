@@ -6,7 +6,7 @@ import { useSession } from "@/app/session";
 import { applyServerErrors, EditorDrawer, FormBanner, useReportDirty, type Banner } from "@/components/data";
 import { Field, Input, SegmentedControl, Select, Switch, useToast } from "@/components/ui";
 import { formatDate } from "@/lib/format";
-import { BANDS, BAND_LABEL, COUNTERPARTY_TYPES, COUNTERPARTY_TYPE_LABEL, COUNTRIES, RATINGS, isInvestmentGrade } from "@/mocks/reference";
+import { BANDS, BAND_LABEL, COUNTERPARTY_TYPES, COUNTERPARTY_TYPE_LABEL, COUNTRIES, RATINGS, isInvestmentGrade } from "@/lib/reference";
 import { useCounterparty, useCreateCounterparty, useUpdateCounterparty } from "./queries";
 import { counterpartySchema, type CounterpartyFormValues } from "./schema";
 

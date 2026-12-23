@@ -3,14 +3,16 @@ import { Link } from "react-router";
 import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { createColumnHelper } from "@tanstack/react-table";
 import { ArrowRight, RotateCw, ScrollText, SearchX } from "lucide-react";
-import { AUDIT_ACTION_LABEL, AUDIT_ACTIONS, AUDIT_ENTITY_TYPES, auditLogApi, type AuditAction, type AuditEntry, type AuditFilters } from "@/api/auditLog";
+import { AUDIT_ACTION_LABEL, AUDIT_ACTIONS, AUDIT_ENTITY_TYPES, auditLogApi, type AuditAction, type AuditEntry } from "@/api/auditLog";
 import { isApiError } from "@/api/problem";
+import { MAX_PAGE_SIZE } from "@/api/types";
 import { usersApi } from "@/api/users";
 import { ActiveFilters, CopyId, DataTable, DateRangeFilter, DetailSection, KeyValueList, MultiFilter, formatRangeLabel, useListState, type ActiveFilter, type DateRangePreset } from "@/components/data";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Alert, Badge, Button, Drawer, EmptyState, Table, Td, Th, THead, Tr, type Tone } from "@/components/ui";
 import { shiftDays } from "@/lib/calendar";
 import { formatDateTime } from "@/lib/format";
+import { listAll } from "../data-shared/shared";
 
 const PAGE_SIZE = 50;
 const col = createColumnHelper<AuditEntry>();
@@ -132,7 +134,7 @@ function EntryDetail({ entry, loading, onClose }: { entry: AuditEntry | undefine
 export function AuditLogPage() {
   const list = useListState("");
   const { get, getList, update } = list;
-  const filters: AuditFilters = {
+  const filters = {
     actor: get("actor"),
     action: get("action"),
     entity_type: get("entity_type"),
@@ -141,9 +143,9 @@ export function AuditLogPage() {
     to: get("to"),
   };
 
-  const users = useQuery({ queryKey: ["users", "list", "audit-actors"], queryFn: () => usersApi.list({ status: "all", page_size: 200, sort: "full_name" }), staleTime: 5 * 60_000 });
-  const actorOptions = (users.data?.items ?? []).map((u) => ({ value: u.id, label: u.is_active ? u.full_name : `${u.full_name} (inactive)` }));
-  const actorName = (id: string) => users.data?.items.find((u) => u.id === id)?.full_name ?? id;
+  const users = useQuery({ queryKey: ["users", "list", "audit-actors"], queryFn: () => listAll((page) => usersApi.list({ status: "all", page, page_size: MAX_PAGE_SIZE, sort: "full_name" })), staleTime: 5 * 60_000 });
+  const actorOptions = (users.data ?? []).map((u) => ({ value: u.id, label: u.is_active ? u.full_name : `${u.full_name} (inactive)` }));
+  const actorName = (id: string) => users.data?.find((u) => u.id === id)?.full_name ?? id;
 
   const q = useInfiniteQuery({
     queryKey: ["audit-logs", filters],

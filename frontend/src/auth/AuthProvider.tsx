@@ -3,13 +3,14 @@
  *  - the access token lives only in memory (this provider), never in storage;
  *  - on load, POST /auth/refresh uses the httpOnly refresh cookie to restore the session;
  *  - the access token is refreshed shortly before it expires;
+ *  - a request that meets an expired token refreshes once and retries (api/client);
  *  - GET /system/info supplies the business date and base currency for the session.
- * The mock* calls are swapped for the typed API client once the backend exists.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { authApi, type TokenResponse } from "@/api/auth";
+import { apiSession } from "@/api/client";
 import { systemApi } from "@/api/system";
 import type { SessionUser, SystemInfo } from "@/app/session";
-import { mockHasRefreshCookie, mockLogin, mockLogout, mockMe, mockRefresh, type TokenResponse } from "@/mocks/auth";
 
 export type AuthStatus = "restoring" | "signedOut" | "signedIn";
 
@@ -34,13 +35,35 @@ const AuthContext = createContext<AuthValue | null>(null);
 const REFRESH_MARGIN_S = 60;
 
 /**
+ * The refresh cookie is httpOnly, so the app can't see whether one exists. This
+ * flag (no secret in it) remembers that a session was open, so a failed restore
+ * reads as "your session expired" rather than a fresh visit.
+ */
+const HAD_SESSION_KEY = "lrs.had-session";
+function markSession(open: boolean): void {
+  try {
+    if (open) localStorage.setItem(HAD_SESSION_KEY, "1");
+    else localStorage.removeItem(HAD_SESSION_KEY);
+  } catch {
+    /* storage unavailable: only the sign-in notice is affected */
+  }
+}
+function hadSession(): boolean {
+  try {
+    return localStorage.getItem(HAD_SESSION_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Refresh tokens rotate on every use, so two concurrent refresh calls would
  * look like token reuse to the server (StrictMode runs effects twice in dev).
  * Concurrent callers share one in-flight request.
  */
 let inflightRefresh: Promise<TokenResponse> | null = null;
 function refreshOnce(): Promise<TokenResponse> {
-  inflightRefresh ??= mockRefresh().finally(() => {
+  inflightRefresh ??= authApi.refresh().finally(() => {
     inflightRefresh = null;
   });
   return inflightRefresh;
@@ -57,6 +80,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const clear = useCallback((reason: SignOutReason) => {
     clearTimeout(timer.current);
     token.current = null;
+    apiSession.setAccessToken(null);
+    markSession(false);
     setUser(null);
     setSystem(null);
     setSignOutReason(reason);
@@ -68,6 +93,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     (res: TokenResponse): Promise<void> => {
       const start = async (r: TokenResponse): Promise<void> => {
         token.current = r.access_token;
+        apiSession.setAccessToken(r.access_token);
+        markSession(true);
         const info = await systemApi.info();
         setUser(r.user);
         setSystem(info);
@@ -88,14 +115,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [clear],
   );
 
-  // Restore on load. A missing cookie is a normal signed-out start, not an expiry.
+  // Restore on load. With no earlier session, a failed refresh is a normal signed-out start, not an expiry.
   useEffect(() => {
     let cancelled = false;
-    const hadSession = mockHasRefreshCookie();
+    const had = hadSession();
     refreshOnce()
       .then((res) => (cancelled ? undefined : accept(res)))
       .catch(() => {
-        if (!cancelled) clear(hadSession ? "expired" : null);
+        if (!cancelled) clear(had ? "expired" : null);
       });
     return () => {
       cancelled = true;
@@ -103,18 +130,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [accept, clear]);
 
+  // A request that meets an expired access token (say, after the laptop slept
+  // through the scheduled refresh) refreshes once and is retried by the client.
+  useEffect(() => {
+    apiSession.setRefresher(() =>
+      refreshOnce()
+        .then(accept)
+        .then(() => true)
+        .catch(() => {
+          clear("expired");
+          return false;
+        }),
+    );
+    return () => apiSession.setRefresher(null);
+  }, [accept, clear]);
+
   const login = useCallback(async (email: string, password: string) => {
-    await accept(await mockLogin(email, password));
+    await accept(await authApi.login(email, password));
   }, [accept]);
 
   const reload = useCallback(async () => {
-    const [me, info] = await Promise.all([mockMe(), systemApi.info()]);
+    const [me, info] = await Promise.all([authApi.me(), systemApi.info()]);
     setUser(me);
     setSystem(info);
   }, []);
 
   const logout = useCallback(async () => {
-    await mockLogout();
+    // Sign out locally even if the server can't be reached; the cookie then just expires.
+    await authApi.logout().catch(() => undefined);
     clear("signedOut");
   }, [clear]);
 

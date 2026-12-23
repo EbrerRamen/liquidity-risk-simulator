@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { BANDS, COUNTERPARTY_TYPES, RATINGS } from "@/mocks/reference";
+import { BANDS, COUNTERPARTY_TYPES, RATINGS } from "@/lib/reference";
 
 /**
  * Client-side rules mirror the backend's (§3.4, Pydantic). The server stays

@@ -12,8 +12,7 @@ import { addMonths, daysBetween, following, modifiedFollowing, shiftDays, weeken
 import { cn } from "@/lib/cn";
 import { isDecimal } from "@/lib/decimal";
 import { formatDate, formatDateShort, minorUnits } from "@/lib/format";
-import { CURRENCY_LIST, CURRENCY_NAME, DAY_COUNTS, DAY_COUNT_LABEL, DEAL_TYPES, DEAL_TYPE_LABEL, FREQUENCIES, FREQUENCY_LABEL } from "@/mocks/reference";
-import { DEFAULT_DAY_COUNT } from "@/mocks/schedule";
+import { CURRENCY_LIST, currencyName, DAY_COUNTS, DEFAULT_DAY_COUNT, DAY_COUNT_LABEL, DEAL_TYPES, DEAL_TYPE_LABEL, FREQUENCIES, FREQUENCY_LABEL } from "@/lib/reference";
 import { CounterpartyOptions, FlowDirection, useCounterpartyOptions, useWrite } from "../data-shared/shared";
 import { editBlock } from "./DealDetail";
 
@@ -76,7 +75,8 @@ function SchedulePreviewPanel({ input, valid }: { input: DealForm; valid: boolea
   const q = useQuery({
     queryKey: ["deals", "preview", debounced],
     queryFn: () => dealsApi.previewSchedule(debounced as DealInput),
-    enabled: valid,
+    // Only once the debounced copy has caught up: `valid` describes the current input, not the older one.
+    enabled: ready,
     placeholderData: keepPreviousData,
     retry: false,
     staleTime: 60_000,
@@ -289,7 +289,7 @@ function DealForm({
             <Select {...p} {...register("currency_code")}>
               {CURRENCY_LIST.map((c) => (
                 <option key={c} value={c}>
-                  {c} · {CURRENCY_NAME[c]}
+                  {c} · {currencyName(c)}
                 </option>
               ))}
             </Select>

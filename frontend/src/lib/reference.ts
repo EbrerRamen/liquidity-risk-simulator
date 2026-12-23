@@ -1,5 +1,6 @@
 /**
- * Reference data: GET /countries, GET /currencies and fixed enumerations
+ * Reference data: the countries and currencies the initial migration loads
+ * (GET /countries, GET /currencies) and the fixed enumerations
  * (TECHNICAL_PLAN §3.2). Countries are ISO 3166-1 alpha-2; "XV" is a
  * user-assigned code for the fictional Republic of Valoria.
  */
@@ -73,6 +74,12 @@ export const CURRENCY_NAME: Record<CurrencyCode, string> = {
   SGD: "Singapore dollar",
 };
 
+/** The API sends currency codes as plain strings (any code in its `currencies` table). */
+export const currencyName = (code: string): string => (CURRENCY_NAME as Record<string, string | undefined>)[code] ?? code;
+
+/** For form defaults: the API only returns codes from its currency table, which this list mirrors. */
+export const asCurrencyCode = (code: string): CurrencyCode => code as CurrencyCode;
+
 /* ---------- money-market deals ---------- */
 
 export const DEAL_TYPES = ["TERM_DEPOSIT", "OVERNIGHT", "REPO", "CD", "CP"] as const;
@@ -107,6 +114,17 @@ export const FREQUENCY_LABEL: Record<InterestFrequency, string> = {
 export const DAY_COUNTS = ["ACT_360", "ACT_365F"] as const;
 export type DayCountCode = (typeof DAY_COUNTS)[number];
 export const DAY_COUNT_LABEL: Record<DayCountCode, string> = { ACT_360: "ACT/360", ACT_365F: "ACT/365F" };
+
+/** Market convention per currency, as in the `currencies` table: the default when booking a deal. */
+export const DEFAULT_DAY_COUNT: Record<string, DayCountCode> = {
+  USD: "ACT_360",
+  EUR: "ACT_360",
+  CHF: "ACT_360",
+  GBP: "ACT_365F",
+  JPY: "ACT_365F",
+  AUD: "ACT_365F",
+  SGD: "ACT_365F",
+};
 
 /* ---------- cash flows ---------- */
 
@@ -191,3 +209,30 @@ export const EXPOSURE_TYPE_LABEL: Record<ExposureType, string> = {
 };
 export const POSITIONS = ["LONG", "SHORT"] as const;
 export type Position = (typeof POSITIONS)[number];
+
+/* ---------- contract checks ---------- */
+
+/*
+ * These lists drive selects, filters and labels, so each must hold exactly the
+ * API's values. The type-check fails here if the backend adds, renames or drops one.
+ */
+type S = import("@/api/schema").components["schemas"];
+type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
+const contract: [
+  Same<CounterpartyType, S["CounterpartyType"]>,
+  Same<Rating, S["CreditRating"]>,
+  Same<Band, S["RiskBand"]>,
+  Same<DealType, S["DealType"]>,
+  Same<DealStatus, S["DealStatus"]>,
+  Same<InterestFrequency, S["InterestFrequency"]>,
+  Same<DayCountCode, S["DayCount"]>,
+  Same<CashFlowCategory, S["CashFlowCategory"]>,
+  Same<CashFlowSource, S["CashFlowSource"]>,
+  Same<CashFlowStatus, S["CashFlowStatus"]>,
+  Same<FundingType, S["FundingType"]>,
+  Same<AssetClass, S["AssetClass"]>,
+  Same<AccountType, S["AccountType"]>,
+  Same<ExposureType, S["ExposureType"]>,
+  Same<Position, S["Position"]>,
+] = [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true];
+void contract;

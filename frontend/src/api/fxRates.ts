@@ -1,38 +1,16 @@
 /** FX rates API (TECHNICAL_PLAN §4.3): rate_to_base = base units per 1 unit of currency. */
-import { fxRatesMock } from "@/mocks/fxRates";
-import type { CurrencyCode } from "@/mocks/reference";
+import { call, callVoid, http, type Schemas } from "./client";
 
-export interface FxLatest {
-  currency_code: CurrencyCode;
-  rate_to_base: string;
-  rate_date: string;
-  source: "SYNTHETIC" | "MANUAL";
-  change_1d: string | null; // fraction
-  change_30d: string | null; // fraction
-  /** Last 30 business-day rates, oldest first, for a sparkline. */
-  trend: string[];
-}
-
-export interface FxHistoryPoint {
-  id: number;
-  rate_date: string;
-  rate_to_base: string;
-  source: "SYNTHETIC" | "MANUAL";
-  created_by: string | null;
-  created_at: string;
-}
-
-export interface FxRateInput {
-  currency_code: CurrencyCode;
-  rate_date: string;
-  rate_to_base: string;
-  /** Replace an existing rate for the same currency and date. */
-  replace?: boolean;
-}
+/** `trend`: the last 30 business-day rates, oldest first, for a sparkline. Changes are fractions. */
+export type FxLatest = Schemas["FxLatest"];
+export type FxHistoryPoint = Schemas["FxHistoryPoint"];
+/** `replace`: overwrite an existing rate for the same currency and date. */
+export type FxRateInput = Schemas["FxRateInput"];
 
 export const fxRatesApi = {
-  latest: (asOf?: string): Promise<FxLatest[]> => fxRatesMock.latest(asOf),
-  history: (ccy: string, from?: string, to?: string): Promise<FxHistoryPoint[]> => fxRatesMock.history(ccy, from, to),
-  create: (input: FxRateInput): Promise<FxHistoryPoint> => fxRatesMock.create(input),
-  remove: (id: number): Promise<void> => fxRatesMock.remove(id),
+  latest: (asOf?: string): Promise<FxLatest[]> => call(http.GET("/api/v1/fx-rates/latest", { params: { query: { as_of: asOf } } })),
+  history: (ccy: string, from?: string, to?: string): Promise<FxHistoryPoint[]> =>
+    call(http.GET("/api/v1/fx-rates", { params: { query: { currency_code: ccy, from, to } } })),
+  create: (input: FxRateInput): Promise<FxHistoryPoint> => call(http.POST("/api/v1/fx-rates", { body: input })),
+  remove: (id: number): Promise<void> => callVoid(http.DELETE("/api/v1/fx-rates/{id}", { params: { path: { id } } })),
 };

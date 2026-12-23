@@ -7,7 +7,7 @@ import { isApiError } from "@/api/problem";
 import { DetailSection, DetailSkeleton, KeyValueList, MetricTile, RecordSection, type PanelNav } from "@/components/data";
 import { Alert, Button, ConfirmDialog, Drawer, IconButton, Menu, Money, Table, Td, Th, THead, Tooltip, Tr, useToast } from "@/components/ui";
 import { formatDate, formatPercent } from "@/lib/format";
-import { DAY_COUNT_LABEL, DEAL_TYPE_LABEL, FREQUENCY_LABEL } from "@/mocks/reference";
+import { DAY_COUNT_LABEL, DEAL_TYPE_LABEL, FREQUENCY_LABEL } from "@/lib/reference";
 import { CashFlowStatusBadge, DealDirection, DealStatusBadge, FlowDirection, useCan, useWrite } from "../data-shared/shared";
 
 function sentence(d: Deal): string {

@@ -28,13 +28,16 @@ function toPatch(v: FormValues, s: AppSettings): AppSettingsPatch {
   return patch;
 }
 
-function makeSchema(earliest: string) {
+/** `earliest` is null when nothing has been recorded yet: then any business day will do. */
+function makeSchema(earliest: string | null) {
   return z.object({
     business_date: z
       .string()
       .min(1, { error: "Enter a date" })
       .refine(isBusinessDay, { error: "Choose a business day (Monday to Friday)" })
-      .refine((v) => v >= earliest, { error: `Can't be before ${formatDate(earliest)}, the latest date with recorded activity` }),
+      .refine((v) => earliest === null || v >= earliest, {
+        error: earliest ? `Can't be before ${formatDate(earliest)}, the latest date with recorded activity` : "",
+      }),
     min_liquidity_buffer: z.string().refine((v) => isDecimal(v) && !v.startsWith("-"), { error: "Enter an amount of zero or more" }),
     include_facilities_default: z.boolean(),
   });
@@ -99,7 +102,8 @@ function SettingsForm({ settings }: { settings: AppSettings }) {
   // an explicit reset (after save, discard, reload) must replace them.
   const resetTo = (s: AppSettings) => reset(toValues(s), { keepDirtyValues: false });
   const date = watch("business_date");
-  const dateValid = !!date && isBusinessDay(date) && date >= settings.earliest_business_date;
+  const earliest = settings.earliest_business_date;
+  const dateValid = !!date && isBusinessDay(date) && (earliest === null || date >= earliest);
   const blocker = useBlocker(({ currentLocation, nextLocation }) => isDirty && currentLocation.pathname !== nextLocation.pathname);
 
   const submit = handleSubmit(async (v) => {
@@ -141,9 +145,9 @@ function SettingsForm({ settings }: { settings: AppSettings }) {
             label="Business date"
             required
             error={weekend ?? errors.business_date?.message}
-            hint={`Weekdays only, from ${formatDate(settings.earliest_business_date)}`}
+            hint={earliest ? `Weekdays only, from ${formatDate(earliest)}` : "Weekdays only"}
           >
-            {(p) => <Input {...p} type="date" min={settings.earliest_business_date} {...register("business_date")} />}
+            {(p) => <Input {...p} type="date" min={earliest ?? undefined} {...register("business_date")} />}
           </Field>
           <div className="flex flex-col gap-2 text-xs text-fg-muted sm:pt-6">
             <p>

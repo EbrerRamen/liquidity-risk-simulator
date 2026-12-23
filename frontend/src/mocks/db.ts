@@ -27,7 +27,7 @@ import type {
   InterestFrequency,
   Position,
   Rating,
-} from "./reference";
+} from "@/lib/reference";
 import { SCHEMA, seedDb } from "./seed";
 
 export interface CounterpartyRecord extends Audited {

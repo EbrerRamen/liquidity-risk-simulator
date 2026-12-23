@@ -184,6 +184,7 @@ def test_audit_log_pages_by_cursor_and_filters(analyst: As, admin: As) -> None:
     assert [e["summary"] for e in second["items"]] == ["Created Bank 2", "Created Bank 1"]
     third = ok(admin.get(AUDIT, params={"limit": 2, "action": "CREATE", "cursor": second["next_cursor"], "actor": str(analyst.user.id)}))
     assert ([e["summary"] for e in third["items"]], third["next_cursor"]) == (["Created Bank 0"], None)
+    assert admin.get(AUDIT, params={"cursor": "not-a-cursor"}).status_code == 422
 
     today = datetime.now(UTC).date().isoformat()  # the filter is on UTC days
     assert ok(admin.get(AUDIT, params={"entity_type": "counterparty", "from": today, "to": today}))["items"]

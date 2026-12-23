@@ -13,7 +13,7 @@ import { applyServerErrors, DetailSection, DetailSkeleton, EditorDrawer, FormBan
 import { Alert, Button, ConfirmDialog, Drawer, Field, IconButton, Input, Menu, Money, MoneyInput, Select, useToast } from "@/components/ui";
 import { isDecimal } from "@/lib/decimal";
 import { formatDate } from "@/lib/format";
-import { ACCOUNT_TYPES, ACCOUNT_TYPE_LABEL, CURRENCY_LIST, CURRENCY_NAME } from "@/mocks/reference";
+import { asCurrencyCode, ACCOUNT_TYPES, ACCOUNT_TYPE_LABEL, CURRENCY_LIST, currencyName } from "@/lib/reference";
 import { useCan, useWrite } from "../data-shared/shared";
 
 const col = createColumnHelper<CashAccountItem>();
@@ -70,7 +70,7 @@ function AccountDetail({ id, nav }: { id: string; nav: PanelNav }) {
                 </div>
                 <p className="mt-3 text-xs text-fg-faint">Cash(T₀) = opening balance + settled inflows − settled outflows after the opening date (§5.5). It is the cash part of opening liquidity.</p>
               </DetailSection>
-              <RecordSection record={a} extra={[["Currency", `${a.currency_code} · ${CURRENCY_NAME[a.currency_code]}`]]} />
+              <RecordSection record={a} extra={[["Currency", `${a.currency_code} · ${currencyName(a.currency_code)}`]]} />
             </>
           )
         )}
@@ -122,7 +122,7 @@ function AccountEditor({ id, nav, taken }: { id: string | null; nav: PanelNav; t
   });
   type FormValues = z.infer<typeof schema>;
   const e = entity.data;
-  const toValues = (x: CashAccount): FormValues => ({ currency_code: x.currency_code, name: x.name, account_type: x.account_type, opening_balance: x.opening_balance, opening_date: x.opening_date });
+  const toValues = (x: CashAccount): FormValues => ({ currency_code: asCurrencyCode(x.currency_code), name: x.name, account_type: x.account_type, opening_balance: x.opening_balance, opening_date: x.opening_date });
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
     mode: "onTouched",
@@ -178,7 +178,7 @@ function AccountEditor({ id, nav, taken }: { id: string | null; nav: PanelNav; t
           <Field label="Currency" required error={errors.currency_code?.message} hint={e ? "Fixed: one account per currency" : undefined}>
             {(p) => (
               <Select {...p} {...register("currency_code")} disabled={!!e}>
-                {(e ? [e.currency_code] : free).map((c) => <option key={c} value={c}>{c} · {CURRENCY_NAME[c]}</option>)}
+                {(e ? [e.currency_code] : free).map((c) => <option key={c} value={c}>{c} · {currencyName(c)}</option>)}
               </Select>
             )}
           </Field>
@@ -219,7 +219,7 @@ export function CashAccountsPage() {
         cell: ({ row }) => (
           <button type="button" onClick={() => open(row.original.id)} className="rounded-sm text-left hover:underline">
             <span className="font-mono text-xs font-medium text-accent-strong">{row.original.currency_code}</span>{" "}
-            <span className="text-fg-muted max-lg:hidden">{CURRENCY_NAME[row.original.currency_code]}</span>
+            <span className="text-fg-muted max-lg:hidden">{currencyName(row.original.currency_code)}</span>
           </button>
         ),
       }),

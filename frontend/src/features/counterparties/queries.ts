@@ -62,9 +62,10 @@ export function useUpdateCounterparty() {
 }
 
 export function useDeleteCounterparty() {
-  const invalidate = useInvalidate();
+  const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ id, version }: { id: string; version: number }) => counterpartiesApi.remove(id, version),
-    onSuccess: invalidate,
+    // Refresh everything except the deleted record's own queries, which would only 404.
+    onSuccess: (_, { id }) => void qc.invalidateQueries({ predicate: (q) => !q.queryKey.includes(id) }),
   });
 }

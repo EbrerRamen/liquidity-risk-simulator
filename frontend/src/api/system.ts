@@ -4,37 +4,22 @@
  * simulation business date (A8) and the minimum liquidity buffer (§5.8).
  */
 import type { SystemInfo } from "@/app/session";
-import { systemMock } from "@/mocks/system";
-import type { Money } from "./types";
+import { call, http, type Schemas } from "./client";
 
-export interface AppSettings {
-  /** T0 for every as-of calculation. A business day. */
-  business_date: string;
-  /** Fixed at seeding: changing it needs a re-seed. */
-  base_currency: string;
-  /** B_min, in the base currency (§5.8). */
-  min_liquidity_buffer: Money;
-  /** Default for "include committed facilities" in liquidity analysis and stress runs (§5.5). */
-  include_facilities_default: boolean;
-  /** Earliest date the business date can move back to: the latest date with recorded activity. */
-  earliest_business_date: string;
-  version: number;
-  updated_at: string;
-  updated_by: string | null;
-}
-
-export interface AppSettingsPatch {
-  business_date?: string;
-  min_liquidity_buffer?: Money;
-  include_facilities_default?: boolean;
-  version: number;
-}
+/**
+ * `business_date` is T0 for every as-of calculation. `base_currency` is fixed at
+ * seeding. `min_liquidity_buffer` is B_min in the base currency (§5.8).
+ * `earliest_business_date` is the latest date with recorded activity, so the
+ * business date can't move before it; null when there is no activity yet.
+ */
+export type AppSettings = Schemas["AppSettingsOut"];
+export type AppSettingsPatch = Schemas["AppSettingsPatch"];
 
 export const systemApi = {
   info: async (): Promise<SystemInfo> => {
-    const d = await systemMock.info();
+    const d = await call(http.GET("/api/v1/system/info"));
     return { version: d.version, businessDate: d.business_date, baseCurrency: d.base_currency, synthetic: d.synthetic, llmAvailable: d.llm_available };
   },
-  settings: (): Promise<AppSettings> => systemMock.getSettings(),
-  updateSettings: (patch: AppSettingsPatch): Promise<AppSettings> => systemMock.updateSettings(patch),
+  settings: (): Promise<AppSettings> => call(http.GET("/api/v1/system/settings")),
+  updateSettings: (patch: AppSettingsPatch): Promise<AppSettings> => call(http.PATCH("/api/v1/system/settings", { body: patch })),
 };
