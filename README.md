@@ -2,7 +2,7 @@
 
 A full-stack platform for analysing liquidity positions, money-market maturities, counterparty and currency exposures, and liquidity stress scenarios, with explainable ML risk intelligence.
 
-> **Status:** Phases 1 to 3 are built, apart from the dashboard's endpoints: sign-in, the eight data-management screens and the Admin screens (users, audit log, settings) run on the FastAPI backend and a seeded PostgreSQL database. The dashboard still shows built-in sample figures. Financial engines, stress testing, ML and reports are not started. See the [development checklist](CHECKLIST.md) for details.
+> **Status:** Phases 1 to 3 are built: sign-in, the dashboard, the eight data-management screens and the Admin screens (users, audit log, settings) run on the FastAPI backend and a seeded PostgreSQL database. Financial engines, stress testing, ML and reports are not started. See the [development checklist](CHECKLIST.md) for details.
 >
 > **All data in this project is synthetic.** The metrics are simulation metrics, not regulatory ratios.
 
@@ -47,7 +47,7 @@ Other frontend scripts: `npm run lint`, `npm run typecheck`, `npm test`, `npm ru
 
 | Path | Contents |
 |---|---|
-| `frontend/` | React app. `src/features/` holds the screens, `src/api/` the typed API client (types generated from `openapi.json`), and `src/mocks/` the dashboard's sample data until its endpoints exist. |
+| `frontend/` | React app. `src/features/` holds the screens, and `src/api/` the typed API client (types generated from `openapi.json`). |
 | `docs/` | [Technical plan](docs/TECHNICAL_PLAN.md): architecture, database design, API, financial methodology, ML strategy, roadmap |
 | `backend/` | FastAPI app (Python 3.13, uv). See [backend/README.md](backend/README.md). |
 | `docker-compose.yml` | Local PostgreSQL 18; the full stack arrives in Phase 7 |

@@ -5,7 +5,7 @@ import { Badge, Money, Skeleton, Stat } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { addDays } from "@/lib/dates";
 import { formatCompact, formatDate, formatDateShort, formatMultiple } from "@/lib/format";
-import type { DashboardFilters, KpiResponse } from "@/mocks/dashboard";
+import type { DashboardFilters, KpiResponse } from "@/api/dashboard";
 
 function pctChange(now: string, prev: string): { text: string; direction: "up" | "down"; good: boolean } {
   const n = Number(now);
@@ -41,8 +41,10 @@ export function KpiTiles({ data, filters, loading }: { data?: KpiResponse; filte
         info={
           <>
             Opening liquidity at end of {formatDate(data.as_of)}: cash {formatCompact(data.opening_breakdown.cash)} plus
-            haircut-adjusted unencumbered securities {formatCompact(data.opening_breakdown.securities)} {ccy}. Committed
-            facilities excluded.
+            haircut-adjusted unencumbered securities {formatCompact(data.opening_breakdown.securities)} {ccy}
+            {data.facilities_included
+              ? `, plus committed line headroom ${formatCompact(data.opening_breakdown.facilities)} ${ccy}.`
+              : ". Committed facilities excluded."}
           </>
         }
       />
@@ -132,6 +134,7 @@ export function KpiStrip({ data, filters, loading, asOf }: { data?: KpiResponse;
   if (!data) return <Skeleton className="h-[74px] w-full rounded-lg" />;
   const ccy = data.currency;
   const ccyParam = filters.currency === "ALL" ? "" : `&currency=${filters.currency}`;
+  const hr = data.high_risk_counterparties;
   const from = addDays(asOf, 1);
   const to = addDays(asOf, data.horizon_days);
   return (
@@ -151,11 +154,15 @@ export function KpiStrip({ data, filters, loading, asOf }: { data?: KpiResponse;
       <StripItem label="Expected outflows" to={`/data/cash-flows?direction=OUT&status=PROJECTED&expected_from=${from}&expected_to=${to}${ccyParam}`} sub={`Next ${data.horizon_days} days`}>
         <Money value={data.expected_outflows} currency={ccy} compact tabular={false} />
       </StripItem>
-      <StripItem label="High-risk counterparties" to="/intelligence/counterparty-risk?band=HIGH,CRITICAL" sub={`${data.high_risk_counterparties.disagreements} disagree with analyst`}>
+      <StripItem
+        label="High-risk counterparties"
+        to={hr.assessed ? "/intelligence/counterparty-risk?band=HIGH,CRITICAL" : "/data/counterparties?risk_classification=HIGH,CRITICAL"}
+        sub={hr.assessed ? `${hr.disagreements} disagree with analyst` : "Analyst classification"}
+      >
         <span className="num">{data.high_risk_counterparties.count}</span> <span className="text-sm font-normal text-fg-muted">of {data.high_risk_counterparties.total}</span>
       </StripItem>
-      <StripItem label="Active scenarios" to="/stress/scenarios" sub="Presets and saved">
-        <span className="num">{data.active_scenarios}</span>
+      <StripItem label="Active scenarios" to="/stress/scenarios" sub={data.active_scenarios === null ? "Stress testing not built yet" : "Presets and saved"}>
+        <span className="num">{data.active_scenarios ?? "—"}</span>
       </StripItem>
     </div>
   );

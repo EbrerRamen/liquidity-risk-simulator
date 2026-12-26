@@ -1,6 +1,7 @@
 /**
- * Deal cash-flow schedule engine (TECHNICAL_PLAN §5.3), mocked in the browser
- * until the backend's `engines/schedule.py` exists. Pure: no clock, no store.
+ * Deal cash-flow schedule engine (TECHNICAL_PLAN §5.3): a TypeScript port of the
+ * backend's `engines/schedule.py`. The app asks the API for schedules; this port
+ * and its test check `lib/calendar` against the shared golden cases. Pure: no clock, no store.
  *
  *  - LEND: OUT principal on the value date, IN interest on each payment date,
  *    IN principal at maturity. BORROW is the mirror image.
@@ -16,8 +17,6 @@
 export type DayCount = "ACT_360" | "ACT_365F";
 export type Frequency = "AT_MATURITY" | "MONTHLY" | "QUARTERLY" | "SEMI_ANNUAL";
 export type Direction = "LEND" | "BORROW";
-
-export { DEFAULT_DAY_COUNT } from "@/lib/reference";
 
 const MONTHS: Record<Frequency, number> = { AT_MATURITY: 0, MONTHLY: 1, QUARTERLY: 3, SEMI_ANNUAL: 6 };
 export const minorUnits = (ccy: string) => (ccy === "JPY" ? 0 : 2);

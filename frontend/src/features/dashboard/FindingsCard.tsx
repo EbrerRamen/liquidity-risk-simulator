@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import { AlertTriangle, ArrowRight, CircleAlert, Info } from "lucide-react";
 import { Card, ErrorState, Skeleton } from "@/components/ui";
 import { cn } from "@/lib/cn";
-import type { DashboardFilters, Finding } from "@/mocks/dashboard";
+import type { DashboardFilters, Finding } from "@/api/dashboard";
 import { useFindings } from "./queries";
 
 const SEVERITY: Record<Finding["severity"], { icon: typeof Info; cls: string; label: string }> = {

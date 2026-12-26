@@ -3,15 +3,20 @@ import { useNavigate } from "react-router";
 import { ChartCard } from "@/components/charts";
 import { Money, SegmentedControl, Table, Td, Th, THead, Tr } from "@/components/ui";
 import { formatCompact, formatDecimal, formatPercent } from "@/lib/format";
-import type { CurrencyFilter } from "@/mocks/dashboard";
+import type { CurrencyFilter } from "@/api/dashboard";
+import { asCurrencyCode } from "@/lib/reference";
 import { cardState, useConcentration, useCurrencyDistribution } from "../queries";
 import { RankedBars } from "./RankedBars";
+
+/** A ratio the API can't compute yet (no FX rate, no exposure) shows as a dash. */
+const orDash = (v: string | null, show: (v: string) => string) => (v === null ? "—" : show(v));
+const pct = (v: string | null) => orDash(v, (x) => formatPercent(x, { dp: 1 }));
 
 /** Opening liquidity by currency, ranked. The currency filter highlights its row (emphasis). */
 export function CurrencyCard({ currency, onPick }: { currency: CurrencyFilter; onPick: (c: CurrencyFilter) => void }) {
   const q = useCurrencyDistribution();
   const d = q.data;
-  const max = d ? Math.max(...d.items.map((i) => Number(i.share))) : 1;
+  const max = d ? Math.max(1e-9, ...d.items.map((i) => Number(i.share ?? 0))) : 1;
   return (
     <ChartCard
       title="Liquidity by currency"
@@ -26,12 +31,15 @@ export function CurrencyCard({ currency, onPick }: { currency: CurrencyFilter; o
           items={(d?.items ?? []).map((i) => ({
             id: i.currency,
             label: <span className="font-mono">{i.currency}</span>,
-            fraction: Number(i.share) / max,
-            value: formatPercent(i.share, { dp: 1 }),
-            detail: `${formatCompact(i.amount_base)} ${d!.base_currency}`,
-            description: `${i.currency}: ${formatPercent(i.share, { dp: 1 })} of opening liquidity, ${formatCompact(i.amount)} ${i.currency} (${formatCompact(i.amount_base)} ${d!.base_currency})`,
+            fraction: Number(i.share ?? 0) / max,
+            value: pct(i.share),
+            detail: i.amount_base === null ? "no FX rate" : `${formatCompact(i.amount_base)} ${d!.base_currency}`,
+            description:
+              i.amount_base === null
+                ? `${i.currency}: ${formatCompact(i.amount)} ${i.currency}, left out of the total until it has an FX rate`
+                : `${i.currency}: ${pct(i.share)} of opening liquidity, ${formatCompact(i.amount)} ${i.currency} (${formatCompact(i.amount_base)} ${d!.base_currency})`,
             emphasised: currency === i.currency,
-            onSelect: () => onPick(currency === i.currency ? "ALL" : i.currency),
+            onSelect: () => onPick(currency === i.currency ? "ALL" : asCurrencyCode(i.currency)),
           }))}
         />
       )}
@@ -51,7 +59,7 @@ export function CurrencyCard({ currency, onPick }: { currency: CurrencyFilter; o
                 <Td mono>{i.currency}</Td>
                 <Td numeric><Money value={i.amount} currency={i.currency} /></Td>
                 <Td numeric><Money value={i.amount_base} currency={d!.base_currency} /></Td>
-                <Td numeric>{formatPercent(i.share, { dp: 1 })}</Td>
+                <Td numeric>{pct(i.share)}</Td>
               </Tr>
             ))}
           </tbody>
@@ -73,7 +81,7 @@ export function ConcentrationCard() {
   const d = q.data;
   const limit = d ? Number(d.single_name_limit) : 0.1;
   const max = d ? Math.max(limit * 1.6, ...d.items.map((i) => Number(i.share))) : 1;
-  const hhi = d ? Number(d.hhi) : 0;
+  const hhi = d?.hhi == null ? null : Number(d.hhi);
 
   return (
     <ChartCard
@@ -97,10 +105,10 @@ export function ConcentrationCard() {
           />
           <dl className="grid grid-cols-4 gap-2 rounded-md bg-surface-2 px-3 py-2">
             {[
-              { k: "HHI", v: formatDecimal(d.hhi, { dp: 3 }), s: hhiBand(hhi) },
-              { k: "Effective N", v: formatDecimal(d.effective_n, { dp: 1 }), s: "names" },
-              { k: "Top 1", v: formatPercent(d.top_share_1, { dp: 1 }), s: "share" },
-              { k: "Top 5", v: formatPercent(d.top_share_5, { dp: 1 }), s: "share" },
+              { k: "HHI", v: orDash(d.hhi, (x) => formatDecimal(x, { dp: 3 })), s: hhi === null ? "" : hhiBand(hhi) },
+              { k: "Effective N", v: orDash(d.effective_n, (x) => formatDecimal(x, { dp: 1 })), s: "names" },
+              { k: "Top 1", v: pct(d.top_share_1), s: "share" },
+              { k: "Top 5", v: pct(d.top_share_5), s: "share" },
             ].map((m) => (
               <div key={m.k} className="min-w-0">
                 <dt className="text-2xs text-fg-faint">{m.k}</dt>

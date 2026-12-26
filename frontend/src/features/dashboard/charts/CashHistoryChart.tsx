@@ -3,7 +3,7 @@ import { AXIS_TICK, C, ChartCard, ChartTooltipBox, MARK, niceScale, tickDate, ti
 import { Money, Table, Td, Th, THead, Tr } from "@/components/ui";
 import { formatCompact, formatDate, formatWeekday, MINUS } from "@/lib/format";
 import { toDecimal } from "@/lib/numbers";
-import type { DashboardFilters } from "@/mocks/dashboard";
+import type { DashboardFilters } from "@/api/dashboard";
 import { cardState, useCashHistory } from "../queries";
 
 export function CashHistoryChart({ filters }: { filters: DashboardFilters }) {

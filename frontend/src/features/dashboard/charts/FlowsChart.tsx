@@ -5,7 +5,7 @@ import { AXIS_TICK, C, ChartCard, ChartTooltipBox, Legend, MARK, niceScale, tick
 import { Badge, buttonClass, Money, Table, Td, Th, THead, Tr } from "@/components/ui";
 import { formatDate, formatDateShort } from "@/lib/format";
 import { toDecimal } from "@/lib/numbers";
-import type { DashboardFilters, FlowBucket } from "@/mocks/dashboard";
+import type { DashboardFilters, FlowBucket } from "@/api/dashboard";
 import { cardState, useFlows } from "../queries";
 
 interface Row {

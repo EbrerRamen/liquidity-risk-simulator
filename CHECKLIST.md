@@ -4,11 +4,11 @@ Living checklist. Update it at the end of every milestone. Details for each item
 
 Legend: `[x]` done · `[ ]` to do · `[~]` in progress
 
-## Current state (2026-12-23)
+## Current state (2026-12-26)
 
-The frontend runs on the real API. Sign-in, the eight data screens and the Admin screens read and write the seeded PostgreSQL database through a client typed from the backend's OpenAPI document, so a contract change fails the type-check. Only the dashboard still reads the in-browser sample data in `frontend/src/mocks/`, and says so on screen, until its endpoints exist.
+Phases 1 to 3 are done. Every screen, the dashboard included, runs on the real API and the seeded PostgreSQL database, through a client typed from the backend's OpenAPI document. The in-browser sample data is gone. The dashboard's figures are SQL aggregates with the §5 formulas (L0, the AL path, survival horizon, SLCI, HHI); figures that need later phases (model bands, anomalies, active scenarios, the previous SLCI) come back empty or null and the screen says why.
 
-**Next up:** M3.4, the dashboard endpoints (SQL aggregates over the seeded data), then Phase 4's calculation engine. The dashboard's mock already follows the §5 formulas, so its endpoints have a reference to match.
+**Next up:** Phase 4, the calculation engine (M4.1), which the dashboard switches to in M4.3.
 
 ## Phase 1: Planning
 - [x] Requirements analysis and ambiguity resolutions (§0.3)
@@ -68,11 +68,12 @@ The frontend runs on the real API. Sign-in, the eight data screens and the Admin
   - [x] Counterparties, MM deals (with schedule preview), cash flows, funding sources, liquid assets, cash accounts, currency exposures, FX rates
   - [x] Audit Log screen (`/admin/audit`): cursor-paged, filters by user, action, record type and date, field-level diffs; sign-ins are audited
   - [x] Full CRUD against the real API and seeded data (exit criterion): every screen checked in a browser as viewer, analyst and admin
-- [~] M3.4 Dashboard v1 (SQL aggregates, date-range filter, drill-down)
+- [x] M3.4 Dashboard v1 (SQL aggregates, date-range filter, drill-down)
   - [x] KPIs, cash history, projection, flows, maturity, concentration and risk charts, maturities table, findings
   - [x] Horizon, lookback and currency filters kept in the URL, drill-down links to the data screens
   - [x] Loading, empty and error states
-  - [ ] Figures from SQL aggregates in the real API (exit criterion). Until then the dashboard shows the in-browser sample data, with a notice
+  - [x] Ten `/dashboard/*` endpoints over SQL aggregates, tested against a hand-checked book (L0, AL path, survival, SLCI, HHI, history at historical FX)
+  - [x] Dashboard renders the seeded data (exit criterion): checked in a browser across horizons, lookbacks and single currencies; sample data removed
 
 ## Phase 4: Financial calculation engine
 - [ ] M4.1 Core position engine plus worked-example golden test plus Hypothesis invariants

@@ -3,7 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { ChartCard } from "@/components/charts";
 import { buttonClass, Table, Td, Th, THead, Tr } from "@/components/ui";
 import { cn } from "@/lib/cn";
-import type { Band } from "@/mocks/dashboard-data";
+import type { Band } from "@/lib/reference";
 import { cardState, useRiskDistribution } from "../queries";
 
 const BANDS: { band: Band; label: string; fill: string }[] = [
@@ -49,7 +49,7 @@ export function RiskCard() {
   return (
     <ChartCard
       title="Counterparty risk"
-      subtitle="Latest model assessment vs analyst classification"
+      subtitle={d && !d.assessed ? "Analyst classification · model assessments arrive in Phase 6" : "Latest model assessment vs analyst classification"}
       height={276}
       grow
       {...cardState(q)}
@@ -69,9 +69,10 @@ export function RiskCard() {
                 </li>
               ))}
             </ul>
-            <SegmentedBar label="Model" counts={d.model} total={d.total} />
+            {d.assessed > 0 && <SegmentedBar label="Model" counts={d.model} total={d.total} />}
             <SegmentedBar label="Analyst" counts={d.analyst} total={d.total} />
-            <Link
+            {d.assessed > 0 && (
+              <Link
               to="/intelligence/counterparty-risk?disagreement=true"
               className="flex items-center justify-between rounded-md border border-caution-line bg-caution-soft px-3 py-2 text-xs hover:bg-caution/15"
             >
@@ -79,9 +80,11 @@ export function RiskCard() {
                 <span className="num font-semibold">{d.disagreements}</span> counterparties where model and analyst disagree
               </span>
               <ArrowUpRight className="size-3.5 text-fg-muted" aria-hidden />
-            </Link>
+              </Link>
+            )}
             <div>
               <div className="eyebrow mb-1.5">Open anomalies</div>
+              {d.anomalies.length === 0 && <p className="text-xs text-fg-faint">Anomaly detection isn't running yet.</p>}
               <ul className="grid grid-cols-2 gap-x-4 gap-y-1">
                 {d.anomalies.map((a) => (
                   <li key={a.type}>
@@ -101,7 +104,7 @@ export function RiskCard() {
           <THead>
             <tr>
               <Th>Band</Th>
-              <Th numeric>Model</Th>
+              {d?.assessed ? <Th numeric>Model</Th> : null}
               <Th numeric>Analyst</Th>
             </tr>
           </THead>
@@ -109,7 +112,7 @@ export function RiskCard() {
             {BANDS.map((b) => (
               <Tr key={b.band}>
                 <Td>{b.label}</Td>
-                <Td numeric>{d?.model[b.band]}</Td>
+                {d?.assessed ? <Td numeric>{d.model[b.band]}</Td> : null}
                 <Td numeric>{d?.analyst[b.band]}</Td>
               </Tr>
             ))}

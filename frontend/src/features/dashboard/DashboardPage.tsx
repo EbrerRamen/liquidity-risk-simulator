@@ -3,11 +3,11 @@ import { useIsFetching, useQueryClient } from "@tanstack/react-query";
 import { FileText, FlaskConical, RefreshCw } from "lucide-react";
 import { useSession } from "@/app/session";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { Alert, buttonClass, IconButton, SegmentedControl, Select } from "@/components/ui";
+import { buttonClass, IconButton, SegmentedControl, Select } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { formatDate, formatWeekday } from "@/lib/format";
-import type { CurrencyFilter, Horizon, Lookback } from "@/mocks/dashboard";
-import { CURRENCIES } from "@/mocks/dashboard-data";
+import type { CurrencyFilter, Horizon, Lookback } from "@/api/dashboard";
+import { CURRENCY_LIST as CURRENCIES } from "@/lib/reference";
 import { CashHistoryChart } from "./charts/CashHistoryChart";
 import { ConcentrationCard, CurrencyCard } from "./charts/BreakdownCards";
 import { FlowsChart } from "./charts/FlowsChart";
@@ -105,12 +105,6 @@ export function DashboardPage() {
       />
 
       <FilterRow />
-
-      {/* Until M3.4 adds the dashboard endpoints, these figures come from the in-browser sample data. */}
-      <Alert tone="warning" title="Sample figures" className="mb-4">
-        The dashboard still runs on built-in sample data, not the database the data screens show, so its numbers and drill-down links won't match
-        them. It moves to the API in M3.4.
-      </Alert>
 
       <div className="flex flex-col gap-4">
         <KpiTiles data={kpis.data} filters={filters} loading={kpis.isPlaceholderData} />

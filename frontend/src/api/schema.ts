@@ -503,6 +503,176 @@ export interface paths {
         patch: operations["update_exposure_api_v1_currency_exposures__id__patch"];
         trace?: never;
     };
+    "/api/v1/dashboard/cash-flow-projection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Projection */
+        get: operations["projection_api_v1_dashboard_cash_flow_projection_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dashboard/counterparty-concentration": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Concentration */
+        get: operations["concentration_api_v1_dashboard_counterparty_concentration_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dashboard/currency-distribution": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Currency Distribution */
+        get: operations["currency_distribution_api_v1_dashboard_currency_distribution_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dashboard/findings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Findings */
+        get: operations["findings_api_v1_dashboard_findings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dashboard/inflows-outflows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Inflows Outflows */
+        get: operations["inflows_outflows_api_v1_dashboard_inflows_outflows_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dashboard/kpis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Kpis */
+        get: operations["kpis_api_v1_dashboard_kpis_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dashboard/liquidity-history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Liquidity History */
+        get: operations["liquidity_history_api_v1_dashboard_liquidity_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dashboard/maturity-schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Maturity Schedule */
+        get: operations["maturity_schedule_api_v1_dashboard_maturity_schedule_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dashboard/risk-distribution": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Risk Distribution */
+        get: operations["risk_distribution_api_v1_dashboard_risk_distribution_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dashboard/upcoming-maturities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Upcoming Maturities */
+        get: operations["upcoming_maturities_api_v1_dashboard_upcoming_maturities_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/deals": {
         parameters: {
             query?: never;
@@ -1000,6 +1170,17 @@ export interface components {
             /** Settle */
             settle: boolean;
         };
+        /** AnomalyCount */
+        AnomalyCount: {
+            /** Label */
+            label: string;
+            /** Open */
+            open: number;
+            /** Total */
+            total: number;
+            /** Type */
+            type: string;
+        };
         /** AppSettingsOut */
         AppSettingsOut: {
             /** Base Currency */
@@ -1108,6 +1289,41 @@ export interface components {
             items: components["schemas"]["AuditEntry"][];
             /** Next Cursor */
             next_cursor: string | null;
+        };
+        /** BandCounts */
+        BandCounts: {
+            /**
+             * Critical
+             * @default 0
+             */
+            CRITICAL: number;
+            /**
+             * High
+             * @default 0
+             */
+            HIGH: number;
+            /**
+             * Low
+             * @default 0
+             */
+            LOW: number;
+            /**
+             * Medium
+             * @default 0
+             */
+            MEDIUM: number;
+        };
+        /** Breakdown */
+        Breakdown: {
+            /** Cash */
+            cash: string;
+            /**
+             * Facilities
+             * @description Committed line headroom; zero unless facilities are included (§5.5)
+             */
+            facilities: string;
+            /** Securities */
+            securities: string;
         };
         /** CashAccount */
         CashAccount: {
@@ -1390,6 +1606,70 @@ export interface components {
             settled_since: string;
             upcoming: components["schemas"]["Totals"];
         };
+        /**
+         * CashHistory
+         * @description Cash only (§5.12). The consolidated series converts each day at that day's rate, so it includes FX translation.
+         */
+        CashHistory: {
+            /** Currency */
+            currency: string;
+            /** Series */
+            series: components["schemas"]["CashPoint"][];
+        };
+        /** CashPoint */
+        CashPoint: {
+            /** Cash */
+            cash: string;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+        };
+        /** Concentration */
+        Concentration: {
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "funding" | "credit";
+            /** Currency */
+            currency: string;
+            /** Effective N */
+            effective_n: string | null;
+            /**
+             * Hhi
+             * @description Null when nobody has exposure on this basis
+             */
+            hhi: string | null;
+            /** Items */
+            items: components["schemas"]["ConcentrationItem"][];
+            others: components["schemas"]["Others"];
+            /** Single Name Limit */
+            single_name_limit: string;
+            /** Top Share 1 */
+            top_share_1: string | null;
+            /** Top Share 5 */
+            top_share_5: string | null;
+            /** Total */
+            total: string;
+        };
+        /** ConcentrationItem */
+        ConcentrationItem: {
+            band: components["schemas"]["RiskBand"];
+            /**
+             * Counterparty Id
+             * Format: uuid
+             */
+            counterparty_id: string;
+            /** Exposure */
+            exposure: string;
+            /** Name */
+            name: string;
+            /** Share */
+            share: string;
+            type: components["schemas"]["CounterpartyType"];
+        };
         /** Counterparty */
         Counterparty: {
             counterparty_type: components["schemas"]["CounterpartyType"];
@@ -1536,6 +1816,15 @@ export interface components {
          * @enum {string}
          */
         CreditRating: "AAA" | "AA+" | "AA" | "AA-" | "A+" | "A" | "A-" | "BBB+" | "BBB" | "BBB-" | "BB+" | "BB" | "BB-" | "B+" | "B" | "B-" | "CCC" | "CC" | "C" | "D";
+        /** CurrencyDistribution */
+        CurrencyDistribution: {
+            /** Base Currency */
+            base_currency: string;
+            /** Items */
+            items: components["schemas"]["CurrencyShare"][];
+            /** Total */
+            total: string;
+        };
         /** CurrencyExposure */
         CurrencyExposure: {
             /** Base Equivalent */
@@ -1592,6 +1881,23 @@ export interface components {
             minor_units: number;
             /** Name */
             name: string;
+        };
+        /** CurrencyShare */
+        CurrencyShare: {
+            /**
+             * Amount
+             * @description L0,c: cash, haircut-adjusted securities and (if included) committed line headroom, in the currency
+             */
+            amount: string;
+            /**
+             * Amount Base
+             * @description Null while the currency has no FX rate
+             */
+            amount_base: string | null;
+            /** Currency */
+            currency: string;
+            /** Share */
+            share: string | null;
         };
         /**
          * DayCount
@@ -1923,6 +2229,52 @@ export interface components {
             /** Message */
             message: string;
         };
+        /** Finding */
+        Finding: {
+            /** Detail */
+            detail: string;
+            /** Id */
+            id: string;
+            link: components["schemas"]["FindingLink"];
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "critical" | "warning" | "info";
+            /** Title */
+            title: string;
+        };
+        /** FindingLink */
+        FindingLink: {
+            /** Label */
+            label: string;
+            /** To */
+            to: string;
+        };
+        /** FlowBucket */
+        FlowBucket: {
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /** Inflows */
+            inflows: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "actual" | "projected";
+            /** Net */
+            net: string;
+            /** Outflows */
+            outflows: string;
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+        };
         /** FlowCounts */
         FlowCounts: {
             /** Projected */
@@ -1937,6 +2289,18 @@ export interface components {
          * @enum {string}
          */
         FlowDirection: "IN" | "OUT";
+        /** Flows */
+        Flows: {
+            /** Buckets */
+            buckets: components["schemas"]["FlowBucket"][];
+            /** Currency */
+            currency: string;
+            /**
+             * Granularity
+             * @enum {string}
+             */
+            granularity: "day" | "week";
+        };
         /** FundingInput */
         FundingInput: {
             /** Available Amount */
@@ -2147,11 +2511,85 @@ export interface components {
          * @enum {string}
          */
         FxRateSource: "SYNTHETIC" | "MANUAL";
+        /** HighRisk */
+        HighRisk: {
+            /**
+             * Assessed
+             * @description How many have a model assessment; zero until Phase 6
+             */
+            assessed: number;
+            /**
+             * Count
+             * @description Latest model band HIGH or CRITICAL, else the analyst classification (A13)
+             */
+            count: number;
+            /** Disagreements */
+            disagreements: number;
+            /**
+             * Total
+             * @description Active counterparties
+             */
+            total: number;
+        };
         /**
          * InterestFrequency
          * @enum {string}
          */
         InterestFrequency: "AT_MATURITY" | "MONTHLY" | "QUARTERLY" | "SEMI_ANNUAL";
+        /** Kpis */
+        Kpis: {
+            /**
+             * Active Scenarios
+             * @description Null until stress testing exists (Phase 5)
+             */
+            active_scenarios: number | null;
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /**
+             * Available Liquidity
+             * @description L0 at the end of the business date (§5.5)
+             */
+            available_liquidity: string;
+            /**
+             * Available Liquidity Previous
+             * @description L0 at the previous business day: cash rebuilt from settled flows, securities at today's values
+             */
+            available_liquidity_previous: string;
+            /** Consolidated */
+            consolidated: boolean;
+            /** Currency */
+            currency: string;
+            /** Expected Inflows */
+            expected_inflows: string;
+            /** Expected Outflows */
+            expected_outflows: string;
+            /** Facilities Included */
+            facilities_included: boolean;
+            high_risk_counterparties: components["schemas"]["HighRisk"];
+            /** Horizon Days */
+            horizon_days: number;
+            maturities: components["schemas"]["Maturities"];
+            /** Net Cash Flow */
+            net_cash_flow: string;
+            opening_breakdown: components["schemas"]["Breakdown"];
+            /** @description Excluded from projections (§5.4) */
+            overdue_inflows: components["schemas"]["Memo"];
+            /**
+             * Slci 30D
+             * @description §5.9; null when there are no net outflows in 30 days
+             */
+            slci_30d: string | null;
+            /**
+             * Slci 30D Previous
+             * @description Not tracked yet: flow statuses have no history
+             */
+            slci_30d_previous: string | null;
+            /** @description Consolidated view only */
+            survival: components["schemas"]["Survival"] | null;
+        };
         /** LiquidAsset */
         LiquidAsset: {
             asset_class: components["schemas"]["AssetClass"];
@@ -2324,6 +2762,62 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** LowPoint */
+        LowPoint: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Value */
+            value: string;
+        };
+        /** Maturities */
+        Maturities: {
+            /**
+             * Borrow
+             * @description Principal repaid
+             */
+            borrow: string;
+            /** Count */
+            count: number;
+            /**
+             * Lend
+             * @description Principal received
+             */
+            lend: string;
+        };
+        /** MaturityBucket */
+        MaturityBucket: {
+            /** Borrow */
+            borrow: string;
+            /** Borrow Count */
+            borrow_count: number;
+            /** Bucket */
+            bucket: string;
+            /** From Day */
+            from_day: number;
+            /** Lend */
+            lend: string;
+            /** Lend Count */
+            lend_count: number;
+            /** To Day */
+            to_day: number;
+        };
+        /** MaturitySchedule */
+        MaturitySchedule: {
+            /** Buckets */
+            buckets: components["schemas"]["MaturityBucket"][];
+            /** Currency */
+            currency: string;
+        };
+        /** Memo */
+        Memo: {
+            /** Amount */
+            amount: string;
+            /** Count */
+            count: number;
+        };
         /** NextMaturity */
         NextMaturity: {
             /**
@@ -2338,6 +2832,15 @@ export interface components {
             deal_id: string;
             /** Reference */
             reference: string;
+        };
+        /** Others */
+        Others: {
+            /** Count */
+            count: number;
+            /** Exposure */
+            exposure: string;
+            /** Share */
+            share: string;
         };
         /** Page[CashAccountItem] */
         Page_CashAccountItem_: {
@@ -2470,6 +2973,36 @@ export interface components {
             /** Type */
             type: string;
         };
+        /** Projection */
+        Projection: {
+            /** Currency */
+            currency: string;
+            /** First Breach Date */
+            first_breach_date: string | null;
+            min: components["schemas"]["LowPoint"];
+            /** Min Buffer */
+            min_buffer: string | null;
+            /** Opening Liquidity */
+            opening_liquidity: string;
+            /** Series */
+            series: components["schemas"]["ProjectionPoint"][];
+        };
+        /** ProjectionPoint */
+        ProjectionPoint: {
+            /** Available Liquidity */
+            available_liquidity: string;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Inflows */
+            inflows: string;
+            /** Net */
+            net: string;
+            /** Outflows */
+            outflows: string;
+        };
         /** RatingHistoryItem */
         RatingHistoryItem: {
             credit_rating: components["schemas"]["CreditRating"];
@@ -2497,6 +3030,25 @@ export interface components {
          * @enum {string}
          */
         RiskBand: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+        /** RiskDistribution */
+        RiskDistribution: {
+            analyst: components["schemas"]["BandCounts"];
+            /**
+             * Anomalies
+             * @description Detected anomalies by type; empty until Phase 6
+             */
+            anomalies: components["schemas"]["AnomalyCount"][];
+            /**
+             * Assessed
+             * @description Counterparties with a model assessment; zero until Phase 6
+             */
+            assessed: number;
+            /** Disagreements */
+            disagreements: number;
+            model: components["schemas"]["BandCounts"];
+            /** Total */
+            total: number;
+        };
         /**
          * Role
          * @enum {string}
@@ -2577,6 +3129,30 @@ export interface components {
             /** Version */
             version: number;
         };
+        /**
+         * Survival
+         * @description Against the minimum buffer, which is set on the consolidated position only (§5.8).
+         */
+        Survival: {
+            /** First Breach Date */
+            first_breach_date: string | null;
+            /** Funding Requirement */
+            funding_requirement: string;
+            /** Min Available Liquidity */
+            min_available_liquidity: string;
+            /** Min Buffer */
+            min_buffer: string;
+            /**
+             * Min Date
+             * Format: date
+             */
+            min_date: string;
+            /**
+             * Survival Days
+             * @description Days before the first breach; null when the horizon holds
+             */
+            survival_days: number | null;
+        };
         /** SystemInfo */
         SystemInfo: {
             /** Base Currency */
@@ -2618,6 +3194,41 @@ export interface components {
             inflows: string;
             /** Outflows */
             outflows: string;
+        };
+        /** UpcomingMaturities */
+        UpcomingMaturities: {
+            /** Items */
+            items: components["schemas"]["UpcomingMaturity"][];
+            /** Total */
+            total: number;
+        };
+        /** UpcomingMaturity */
+        UpcomingMaturity: {
+            /** Counterparty */
+            counterparty: string;
+            counterparty_band: components["schemas"]["RiskBand"];
+            /** Currency */
+            currency: string;
+            /**
+             * Deal Id
+             * Format: uuid
+             */
+            deal_id: string;
+            deal_type: components["schemas"]["DealType"];
+            direction: components["schemas"]["DealDirection"];
+            /**
+             * Maturity Date
+             * Format: date
+             */
+            maturity_date: string;
+            /** Principal */
+            principal: string;
+            /** Principal Base */
+            principal_base: string | null;
+            /** Rate */
+            rate: string;
+            /** Reference */
+            reference: string;
         };
         /** UserCreate */
         UserCreate: {
@@ -4801,6 +5412,549 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CurrencyExposure"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    projection_api_v1_dashboard_cash_flow_projection_get: {
+        parameters: {
+            query?: {
+                /** @description Days after T0 */
+                horizon_days?: number;
+                /** @description ALL, or a currency code */
+                currency?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Projection"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    concentration_api_v1_dashboard_counterparty_concentration_get: {
+        parameters: {
+            query?: {
+                basis?: "funding" | "credit";
+                top?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Concentration"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    currency_distribution_api_v1_dashboard_currency_distribution_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurrencyDistribution"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    findings_api_v1_dashboard_findings_get: {
+        parameters: {
+            query?: {
+                /** @description Days after T0 */
+                horizon_days?: number;
+                /** @description ALL, or a currency code */
+                currency?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Finding"][];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    inflows_outflows_api_v1_dashboard_inflows_outflows_get: {
+        parameters: {
+            query?: {
+                /** @description Days after T0 */
+                horizon_days?: number;
+                /** @description Days up to and including T0 */
+                lookback_days?: number;
+                /** @description ALL, or a currency code */
+                currency?: string;
+                /** @description Default: weekly once lookback + horizon exceeds 75 days */
+                granularity?: ("day" | "week") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Flows"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    kpis_api_v1_dashboard_kpis_get: {
+        parameters: {
+            query?: {
+                /** @description Days after T0 */
+                horizon_days?: number;
+                /** @description ALL, or a currency code */
+                currency?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Kpis"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    liquidity_history_api_v1_dashboard_liquidity_history_get: {
+        parameters: {
+            query?: {
+                /** @description Days up to and including T0 */
+                lookback_days?: number;
+                /** @description ALL, or a currency code */
+                currency?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashHistory"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    maturity_schedule_api_v1_dashboard_maturity_schedule_get: {
+        parameters: {
+            query?: {
+                /** @description Days after T0 */
+                horizon_days?: number;
+                /** @description ALL, or a currency code */
+                currency?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaturitySchedule"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    risk_distribution_api_v1_dashboard_risk_distribution_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiskDistribution"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    upcoming_maturities_api_v1_dashboard_upcoming_maturities_get: {
+        parameters: {
+            query?: {
+                /** @description Days after T0 */
+                horizon_days?: number;
+                /** @description ALL, or a currency code */
+                currency?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpcomingMaturities"];
                 };
             };
             /** @description Not signed in */

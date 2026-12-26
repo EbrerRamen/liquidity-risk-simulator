@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from "react";
 import { useSearchParams } from "react-router";
-import type { CurrencyFilter, DashboardFilters, Horizon, Lookback } from "@/mocks/dashboard";
-import { CURRENCIES } from "@/mocks/dashboard-data";
+import type { CurrencyFilter, DashboardFilters, Horizon, Lookback } from "@/api/dashboard";
+import { CURRENCY_LIST as CURRENCIES } from "@/lib/reference";
 
 export const HORIZONS: ReadonlyArray<{ value: `${Horizon}`; label: string }> = [
   { value: "7", label: "7D" },

@@ -4,7 +4,8 @@ import { Badge, buttonClass, Card, EmptyState, ErrorState, Money, RiskBadge, Ske
 import { cn } from "@/lib/cn";
 import { addDays, daysBetween } from "@/lib/dates";
 import { formatDate, formatPercent } from "@/lib/format";
-import type { DashboardFilters } from "@/mocks/dashboard";
+import type { DashboardFilters } from "@/api/dashboard";
+import { DEAL_TYPE_LABEL } from "@/lib/reference";
 import { useUpcomingMaturities } from "./queries";
 
 export function MaturitiesTable({ filters, asOf }: { filters: DashboardFilters; asOf: string }) {
@@ -44,7 +45,7 @@ export function MaturitiesTable({ filters, asOf }: { filters: DashboardFilters; 
                 <Th>Direction</Th>
                 <Th numeric>Principal</Th>
                 <Th numeric>Rate</Th>
-                <Th>Model risk</Th>
+                <Th>Analyst risk</Th>
               </tr>
             </THead>
             <tbody>
@@ -61,7 +62,7 @@ export function MaturitiesTable({ filters, asOf }: { filters: DashboardFilters; 
                         {m.reference}
                       </Link>
                     </Td>
-                    <Td className="max-w-52 truncate" title={`${m.counterparty} · ${m.deal_type}`}>
+                    <Td className="max-w-52 truncate" title={`${m.counterparty} · ${DEAL_TYPE_LABEL[m.deal_type]}`}>
                       {m.counterparty}
                     </Td>
                     <Td>

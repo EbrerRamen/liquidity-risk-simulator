@@ -43,6 +43,34 @@
         "title": "Actions",
         "type": "object"
       },
+      "AnomalyCount": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "open": {
+            "title": "Open",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "label",
+          "open",
+          "total"
+        ],
+        "title": "AnomalyCount",
+        "type": "object"
+      },
       "AppSettingsOut": {
         "properties": {
           "base_currency": {
@@ -347,6 +375,56 @@
           "next_cursor"
         ],
         "title": "AuditPage",
+        "type": "object"
+      },
+      "BandCounts": {
+        "properties": {
+          "CRITICAL": {
+            "default": 0,
+            "title": "Critical",
+            "type": "integer"
+          },
+          "HIGH": {
+            "default": 0,
+            "title": "High",
+            "type": "integer"
+          },
+          "LOW": {
+            "default": 0,
+            "title": "Low",
+            "type": "integer"
+          },
+          "MEDIUM": {
+            "default": 0,
+            "title": "Medium",
+            "type": "integer"
+          }
+        },
+        "title": "BandCounts",
+        "type": "object"
+      },
+      "Breakdown": {
+        "properties": {
+          "cash": {
+            "title": "Cash",
+            "type": "string"
+          },
+          "facilities": {
+            "description": "Committed line headroom; zero unless facilities are included (§5.5)",
+            "title": "Facilities",
+            "type": "string"
+          },
+          "securities": {
+            "title": "Securities",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cash",
+          "securities",
+          "facilities"
+        ],
+        "title": "Breakdown",
         "type": "object"
       },
       "CashAccount": {
@@ -1198,6 +1276,177 @@
         "title": "CashFlowSummary",
         "type": "object"
       },
+      "CashHistory": {
+        "description": "Cash only (§5.12). The consolidated series converts each day at that day's rate, so it includes FX translation.",
+        "properties": {
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/CashPoint"
+            },
+            "title": "Series",
+            "type": "array"
+          }
+        },
+        "required": [
+          "currency",
+          "series"
+        ],
+        "title": "CashHistory",
+        "type": "object"
+      },
+      "CashPoint": {
+        "properties": {
+          "cash": {
+            "title": "Cash",
+            "type": "string"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "cash"
+        ],
+        "title": "CashPoint",
+        "type": "object"
+      },
+      "Concentration": {
+        "properties": {
+          "basis": {
+            "enum": [
+              "funding",
+              "credit"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "effective_n": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective N"
+          },
+          "hhi": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when nobody has exposure on this basis",
+            "title": "Hhi"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ConcentrationItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "others": {
+            "$ref": "#/components/schemas/Others"
+          },
+          "single_name_limit": {
+            "title": "Single Name Limit",
+            "type": "string"
+          },
+          "top_share_1": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Top Share 1"
+          },
+          "top_share_5": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Top Share 5"
+          },
+          "total": {
+            "title": "Total",
+            "type": "string"
+          }
+        },
+        "required": [
+          "basis",
+          "currency",
+          "total",
+          "hhi",
+          "effective_n",
+          "top_share_1",
+          "top_share_5",
+          "single_name_limit",
+          "items",
+          "others"
+        ],
+        "title": "Concentration",
+        "type": "object"
+      },
+      "ConcentrationItem": {
+        "properties": {
+          "band": {
+            "$ref": "#/components/schemas/RiskBand"
+          },
+          "counterparty_id": {
+            "format": "uuid",
+            "title": "Counterparty Id",
+            "type": "string"
+          },
+          "exposure": {
+            "title": "Exposure",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "share": {
+            "title": "Share",
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/CounterpartyType"
+          }
+        },
+        "required": [
+          "counterparty_id",
+          "name",
+          "type",
+          "exposure",
+          "share",
+          "band"
+        ],
+        "title": "ConcentrationItem",
+        "type": "object"
+      },
       "Counterparty": {
         "properties": {
           "counterparty_type": {
@@ -1613,6 +1862,32 @@
         "title": "CreditRating",
         "type": "string"
       },
+      "CurrencyDistribution": {
+        "properties": {
+          "base_currency": {
+            "title": "Base Currency",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CurrencyShare"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "string"
+          }
+        },
+        "required": [
+          "base_currency",
+          "total",
+          "items"
+        ],
+        "title": "CurrencyDistribution",
+        "type": "object"
+      },
       "CurrencyExposure": {
         "properties": {
           "base_equivalent": {
@@ -1784,6 +2059,50 @@
           "day_count"
         ],
         "title": "CurrencyOut",
+        "type": "object"
+      },
+      "CurrencyShare": {
+        "properties": {
+          "amount": {
+            "description": "L0,c: cash, haircut-adjusted securities and (if included) committed line headroom, in the currency",
+            "title": "Amount",
+            "type": "string"
+          },
+          "amount_base": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null while the currency has no FX rate",
+            "title": "Amount Base"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "share": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Share"
+          }
+        },
+        "required": [
+          "currency",
+          "amount",
+          "amount_base",
+          "share"
+        ],
+        "title": "CurrencyShare",
         "type": "object"
       },
       "DayCount": {
@@ -2751,6 +3070,105 @@
         "title": "FieldError",
         "type": "object"
       },
+      "Finding": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "link": {
+            "$ref": "#/components/schemas/FindingLink"
+          },
+          "severity": {
+            "enum": [
+              "critical",
+              "warning",
+              "info"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "severity",
+          "title",
+          "detail",
+          "link"
+        ],
+        "title": "Finding",
+        "type": "object"
+      },
+      "FindingLink": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "to": {
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "to"
+        ],
+        "title": "FindingLink",
+        "type": "object"
+      },
+      "FlowBucket": {
+        "properties": {
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "inflows": {
+            "title": "Inflows",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "actual",
+              "projected"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "net": {
+            "title": "Net",
+            "type": "string"
+          },
+          "outflows": {
+            "title": "Outflows",
+            "type": "string"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "kind",
+          "inflows",
+          "outflows",
+          "net"
+        ],
+        "title": "FlowBucket",
+        "type": "object"
+      },
       "FlowCounts": {
         "properties": {
           "projected": {
@@ -2781,6 +3199,36 @@
         ],
         "title": "FlowDirection",
         "type": "string"
+      },
+      "Flows": {
+        "properties": {
+          "buckets": {
+            "items": {
+              "$ref": "#/components/schemas/FlowBucket"
+            },
+            "title": "Buckets",
+            "type": "array"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "granularity": {
+            "enum": [
+              "day",
+              "week"
+            ],
+            "title": "Granularity",
+            "type": "string"
+          }
+        },
+        "required": [
+          "currency",
+          "granularity",
+          "buckets"
+        ],
+        "title": "Flows",
+        "type": "object"
       },
       "FundingInput": {
         "additionalProperties": false,
@@ -3451,6 +3899,37 @@
         "title": "FxRateSource",
         "type": "string"
       },
+      "HighRisk": {
+        "properties": {
+          "assessed": {
+            "description": "How many have a model assessment; zero until Phase 6",
+            "title": "Assessed",
+            "type": "integer"
+          },
+          "count": {
+            "description": "Latest model band HIGH or CRITICAL, else the analyst classification (A13)",
+            "title": "Count",
+            "type": "integer"
+          },
+          "disagreements": {
+            "title": "Disagreements",
+            "type": "integer"
+          },
+          "total": {
+            "description": "Active counterparties",
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "count",
+          "total",
+          "assessed",
+          "disagreements"
+        ],
+        "title": "HighRisk",
+        "type": "object"
+      },
       "InterestFrequency": {
         "enum": [
           "AT_MATURITY",
@@ -3460,6 +3939,135 @@
         ],
         "title": "InterestFrequency",
         "type": "string"
+      },
+      "Kpis": {
+        "properties": {
+          "active_scenarios": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null until stress testing exists (Phase 5)",
+            "title": "Active Scenarios"
+          },
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "available_liquidity": {
+            "description": "L0 at the end of the business date (§5.5)",
+            "title": "Available Liquidity",
+            "type": "string"
+          },
+          "available_liquidity_previous": {
+            "description": "L0 at the previous business day: cash rebuilt from settled flows, securities at today's values",
+            "title": "Available Liquidity Previous",
+            "type": "string"
+          },
+          "consolidated": {
+            "title": "Consolidated",
+            "type": "boolean"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "expected_inflows": {
+            "title": "Expected Inflows",
+            "type": "string"
+          },
+          "expected_outflows": {
+            "title": "Expected Outflows",
+            "type": "string"
+          },
+          "facilities_included": {
+            "title": "Facilities Included",
+            "type": "boolean"
+          },
+          "high_risk_counterparties": {
+            "$ref": "#/components/schemas/HighRisk"
+          },
+          "horizon_days": {
+            "title": "Horizon Days",
+            "type": "integer"
+          },
+          "maturities": {
+            "$ref": "#/components/schemas/Maturities"
+          },
+          "net_cash_flow": {
+            "title": "Net Cash Flow",
+            "type": "string"
+          },
+          "opening_breakdown": {
+            "$ref": "#/components/schemas/Breakdown"
+          },
+          "overdue_inflows": {
+            "$ref": "#/components/schemas/Memo",
+            "description": "Excluded from projections (§5.4)"
+          },
+          "slci_30d": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "§5.9; null when there are no net outflows in 30 days",
+            "title": "Slci 30D"
+          },
+          "slci_30d_previous": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Not tracked yet: flow statuses have no history",
+            "title": "Slci 30D Previous"
+          },
+          "survival": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Survival"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Consolidated view only"
+          }
+        },
+        "required": [
+          "as_of",
+          "horizon_days",
+          "currency",
+          "consolidated",
+          "facilities_included",
+          "available_liquidity",
+          "available_liquidity_previous",
+          "opening_breakdown",
+          "expected_inflows",
+          "expected_outflows",
+          "net_cash_flow",
+          "maturities",
+          "slci_30d",
+          "slci_30d_previous",
+          "survival",
+          "high_risk_counterparties",
+          "active_scenarios",
+          "overdue_inflows"
+        ],
+        "title": "Kpis",
+        "type": "object"
       },
       "LiquidAsset": {
         "properties": {
@@ -3957,6 +4565,132 @@
         "title": "LoginRequest",
         "type": "object"
       },
+      "LowPoint": {
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "value"
+        ],
+        "title": "LowPoint",
+        "type": "object"
+      },
+      "Maturities": {
+        "properties": {
+          "borrow": {
+            "description": "Principal repaid",
+            "title": "Borrow",
+            "type": "string"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "lend": {
+            "description": "Principal received",
+            "title": "Lend",
+            "type": "string"
+          }
+        },
+        "required": [
+          "count",
+          "borrow",
+          "lend"
+        ],
+        "title": "Maturities",
+        "type": "object"
+      },
+      "MaturityBucket": {
+        "properties": {
+          "borrow": {
+            "title": "Borrow",
+            "type": "string"
+          },
+          "borrow_count": {
+            "title": "Borrow Count",
+            "type": "integer"
+          },
+          "bucket": {
+            "title": "Bucket",
+            "type": "string"
+          },
+          "from_day": {
+            "title": "From Day",
+            "type": "integer"
+          },
+          "lend": {
+            "title": "Lend",
+            "type": "string"
+          },
+          "lend_count": {
+            "title": "Lend Count",
+            "type": "integer"
+          },
+          "to_day": {
+            "title": "To Day",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "bucket",
+          "from_day",
+          "to_day",
+          "lend",
+          "borrow",
+          "lend_count",
+          "borrow_count"
+        ],
+        "title": "MaturityBucket",
+        "type": "object"
+      },
+      "MaturitySchedule": {
+        "properties": {
+          "buckets": {
+            "items": {
+              "$ref": "#/components/schemas/MaturityBucket"
+            },
+            "title": "Buckets",
+            "type": "array"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          }
+        },
+        "required": [
+          "currency",
+          "buckets"
+        ],
+        "title": "MaturitySchedule",
+        "type": "object"
+      },
+      "Memo": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "count",
+          "amount"
+        ],
+        "title": "Memo",
+        "type": "object"
+      },
       "NextMaturity": {
         "properties": {
           "date": {
@@ -3980,6 +4714,29 @@
           "date"
         ],
         "title": "NextMaturity",
+        "type": "object"
+      },
+      "Others": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "exposure": {
+            "title": "Exposure",
+            "type": "string"
+          },
+          "share": {
+            "title": "Share",
+            "type": "string"
+          }
+        },
+        "required": [
+          "count",
+          "exposure",
+          "share"
+        ],
+        "title": "Others",
         "type": "object"
       },
       "Page_CashAccountItem_": {
@@ -4354,6 +5111,95 @@
         "title": "Problem",
         "type": "object"
       },
+      "Projection": {
+        "properties": {
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "first_breach_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Breach Date"
+          },
+          "min": {
+            "$ref": "#/components/schemas/LowPoint"
+          },
+          "min_buffer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Buffer"
+          },
+          "opening_liquidity": {
+            "title": "Opening Liquidity",
+            "type": "string"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/ProjectionPoint"
+            },
+            "title": "Series",
+            "type": "array"
+          }
+        },
+        "required": [
+          "currency",
+          "opening_liquidity",
+          "min_buffer",
+          "first_breach_date",
+          "min",
+          "series"
+        ],
+        "title": "Projection",
+        "type": "object"
+      },
+      "ProjectionPoint": {
+        "properties": {
+          "available_liquidity": {
+            "title": "Available Liquidity",
+            "type": "string"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "inflows": {
+            "title": "Inflows",
+            "type": "string"
+          },
+          "net": {
+            "title": "Net",
+            "type": "string"
+          },
+          "outflows": {
+            "title": "Outflows",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "inflows",
+          "outflows",
+          "net",
+          "available_liquidity"
+        ],
+        "title": "ProjectionPoint",
+        "type": "object"
+      },
       "RatingHistoryItem": {
         "properties": {
           "credit_rating": {
@@ -4407,6 +5253,47 @@
         ],
         "title": "RiskBand",
         "type": "string"
+      },
+      "RiskDistribution": {
+        "properties": {
+          "analyst": {
+            "$ref": "#/components/schemas/BandCounts"
+          },
+          "anomalies": {
+            "description": "Detected anomalies by type; empty until Phase 6",
+            "items": {
+              "$ref": "#/components/schemas/AnomalyCount"
+            },
+            "title": "Anomalies",
+            "type": "array"
+          },
+          "assessed": {
+            "description": "Counterparties with a model assessment; zero until Phase 6",
+            "title": "Assessed",
+            "type": "integer"
+          },
+          "disagreements": {
+            "title": "Disagreements",
+            "type": "integer"
+          },
+          "model": {
+            "$ref": "#/components/schemas/BandCounts"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "assessed",
+          "model",
+          "analyst",
+          "disagreements",
+          "anomalies"
+        ],
+        "title": "RiskDistribution",
+        "type": "object"
       },
       "Role": {
         "enum": [
@@ -4611,6 +5498,62 @@
         "title": "SettleInput",
         "type": "object"
       },
+      "Survival": {
+        "description": "Against the minimum buffer, which is set on the consolidated position only (§5.8).",
+        "properties": {
+          "first_breach_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Breach Date"
+          },
+          "funding_requirement": {
+            "title": "Funding Requirement",
+            "type": "string"
+          },
+          "min_available_liquidity": {
+            "title": "Min Available Liquidity",
+            "type": "string"
+          },
+          "min_buffer": {
+            "title": "Min Buffer",
+            "type": "string"
+          },
+          "min_date": {
+            "format": "date",
+            "title": "Min Date",
+            "type": "string"
+          },
+          "survival_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Days before the first breach; null when the horizon holds",
+            "title": "Survival Days"
+          }
+        },
+        "required": [
+          "min_buffer",
+          "survival_days",
+          "first_breach_date",
+          "min_available_liquidity",
+          "min_date",
+          "funding_requirement"
+        ],
+        "title": "Survival",
+        "type": "object"
+      },
       "SystemInfo": {
         "properties": {
           "base_currency": {
@@ -4695,6 +5638,96 @@
           "outflows"
         ],
         "title": "Totals",
+        "type": "object"
+      },
+      "UpcomingMaturities": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/UpcomingMaturity"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "items"
+        ],
+        "title": "UpcomingMaturities",
+        "type": "object"
+      },
+      "UpcomingMaturity": {
+        "properties": {
+          "counterparty": {
+            "title": "Counterparty",
+            "type": "string"
+          },
+          "counterparty_band": {
+            "$ref": "#/components/schemas/RiskBand"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "deal_id": {
+            "format": "uuid",
+            "title": "Deal Id",
+            "type": "string"
+          },
+          "deal_type": {
+            "$ref": "#/components/schemas/DealType"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/DealDirection"
+          },
+          "maturity_date": {
+            "format": "date",
+            "title": "Maturity Date",
+            "type": "string"
+          },
+          "principal": {
+            "title": "Principal",
+            "type": "string"
+          },
+          "principal_base": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Principal Base"
+          },
+          "rate": {
+            "title": "Rate",
+            "type": "string"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          }
+        },
+        "required": [
+          "deal_id",
+          "reference",
+          "counterparty",
+          "counterparty_band",
+          "deal_type",
+          "direction",
+          "currency",
+          "principal",
+          "principal_base",
+          "rate",
+          "maturity_date"
+        ],
+        "title": "UpcomingMaturity",
         "type": "object"
       },
       "UserCreate": {
@@ -9224,6 +10257,879 @@
         "summary": "Update Exposure",
         "tags": [
           "currency exposures"
+        ]
+      }
+    },
+    "/api/v1/dashboard/cash-flow-projection": {
+      "get": {
+        "operationId": "projection_api_v1_dashboard_cash_flow_projection_get",
+        "parameters": [
+          {
+            "description": "Days after T0",
+            "in": "query",
+            "name": "horizon_days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "description": "Days after T0",
+              "maximum": 365,
+              "minimum": 1,
+              "title": "Horizon Days",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "ALL, or a currency code",
+            "in": "query",
+            "name": "currency",
+            "required": false,
+            "schema": {
+              "default": "ALL",
+              "description": "ALL, or a currency code",
+              "pattern": "^(ALL|[A-Za-z]{3})$",
+              "title": "Currency",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Projection"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Role not allowed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Projection",
+        "tags": [
+          "dashboard"
+        ]
+      }
+    },
+    "/api/v1/dashboard/counterparty-concentration": {
+      "get": {
+        "operationId": "concentration_api_v1_dashboard_counterparty_concentration_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "basis",
+            "required": false,
+            "schema": {
+              "default": "funding",
+              "enum": [
+                "funding",
+                "credit"
+              ],
+              "title": "Basis",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "top",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Top",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Concentration"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Role not allowed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Concentration",
+        "tags": [
+          "dashboard"
+        ]
+      }
+    },
+    "/api/v1/dashboard/currency-distribution": {
+      "get": {
+        "operationId": "currency_distribution_api_v1_dashboard_currency_distribution_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrencyDistribution"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Role not allowed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Currency Distribution",
+        "tags": [
+          "dashboard"
+        ]
+      }
+    },
+    "/api/v1/dashboard/findings": {
+      "get": {
+        "operationId": "findings_api_v1_dashboard_findings_get",
+        "parameters": [
+          {
+            "description": "Days after T0",
+            "in": "query",
+            "name": "horizon_days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "description": "Days after T0",
+              "maximum": 365,
+              "minimum": 1,
+              "title": "Horizon Days",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "ALL, or a currency code",
+            "in": "query",
+            "name": "currency",
+            "required": false,
+            "schema": {
+              "default": "ALL",
+              "description": "ALL, or a currency code",
+              "pattern": "^(ALL|[A-Za-z]{3})$",
+              "title": "Currency",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Finding"
+                  },
+                  "title": "Response Findings Api V1 Dashboard Findings Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Role not allowed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Findings",
+        "tags": [
+          "dashboard"
+        ]
+      }
+    },
+    "/api/v1/dashboard/inflows-outflows": {
+      "get": {
+        "operationId": "inflows_outflows_api_v1_dashboard_inflows_outflows_get",
+        "parameters": [
+          {
+            "description": "Days after T0",
+            "in": "query",
+            "name": "horizon_days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "description": "Days after T0",
+              "maximum": 365,
+              "minimum": 1,
+              "title": "Horizon Days",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Days up to and including T0",
+            "in": "query",
+            "name": "lookback_days",
+            "required": false,
+            "schema": {
+              "default": 90,
+              "description": "Days up to and including T0",
+              "maximum": 365,
+              "minimum": 1,
+              "title": "Lookback Days",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "ALL, or a currency code",
+            "in": "query",
+            "name": "currency",
+            "required": false,
+            "schema": {
+              "default": "ALL",
+              "description": "ALL, or a currency code",
+              "pattern": "^(ALL|[A-Za-z]{3})$",
+              "title": "Currency",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Default: weekly once lookback + horizon exceeds 75 days",
+            "in": "query",
+            "name": "granularity",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "day",
+                    "week"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Default: weekly once lookback + horizon exceeds 75 days",
+              "title": "Granularity"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Flows"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Role not allowed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Inflows Outflows",
+        "tags": [
+          "dashboard"
+        ]
+      }
+    },
+    "/api/v1/dashboard/kpis": {
+      "get": {
+        "operationId": "kpis_api_v1_dashboard_kpis_get",
+        "parameters": [
+          {
+            "description": "Days after T0",
+            "in": "query",
+            "name": "horizon_days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "description": "Days after T0",
+              "maximum": 365,
+              "minimum": 1,
+              "title": "Horizon Days",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "ALL, or a currency code",
+            "in": "query",
+            "name": "currency",
+            "required": false,
+            "schema": {
+              "default": "ALL",
+              "description": "ALL, or a currency code",
+              "pattern": "^(ALL|[A-Za-z]{3})$",
+              "title": "Currency",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Kpis"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Role not allowed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Kpis",
+        "tags": [
+          "dashboard"
+        ]
+      }
+    },
+    "/api/v1/dashboard/liquidity-history": {
+      "get": {
+        "operationId": "liquidity_history_api_v1_dashboard_liquidity_history_get",
+        "parameters": [
+          {
+            "description": "Days up to and including T0",
+            "in": "query",
+            "name": "lookback_days",
+            "required": false,
+            "schema": {
+              "default": 90,
+              "description": "Days up to and including T0",
+              "maximum": 365,
+              "minimum": 1,
+              "title": "Lookback Days",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "ALL, or a currency code",
+            "in": "query",
+            "name": "currency",
+            "required": false,
+            "schema": {
+              "default": "ALL",
+              "description": "ALL, or a currency code",
+              "pattern": "^(ALL|[A-Za-z]{3})$",
+              "title": "Currency",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CashHistory"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Role not allowed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Liquidity History",
+        "tags": [
+          "dashboard"
+        ]
+      }
+    },
+    "/api/v1/dashboard/maturity-schedule": {
+      "get": {
+        "operationId": "maturity_schedule_api_v1_dashboard_maturity_schedule_get",
+        "parameters": [
+          {
+            "description": "Days after T0",
+            "in": "query",
+            "name": "horizon_days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "description": "Days after T0",
+              "maximum": 365,
+              "minimum": 1,
+              "title": "Horizon Days",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "ALL, or a currency code",
+            "in": "query",
+            "name": "currency",
+            "required": false,
+            "schema": {
+              "default": "ALL",
+              "description": "ALL, or a currency code",
+              "pattern": "^(ALL|[A-Za-z]{3})$",
+              "title": "Currency",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaturitySchedule"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Role not allowed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Maturity Schedule",
+        "tags": [
+          "dashboard"
+        ]
+      }
+    },
+    "/api/v1/dashboard/risk-distribution": {
+      "get": {
+        "operationId": "risk_distribution_api_v1_dashboard_risk_distribution_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskDistribution"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Role not allowed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Risk Distribution",
+        "tags": [
+          "dashboard"
+        ]
+      }
+    },
+    "/api/v1/dashboard/upcoming-maturities": {
+      "get": {
+        "operationId": "upcoming_maturities_api_v1_dashboard_upcoming_maturities_get",
+        "parameters": [
+          {
+            "description": "Days after T0",
+            "in": "query",
+            "name": "horizon_days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "description": "Days after T0",
+              "maximum": 365,
+              "minimum": 1,
+              "title": "Horizon Days",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "ALL, or a currency code",
+            "in": "query",
+            "name": "currency",
+            "required": false,
+            "schema": {
+              "default": "ALL",
+              "description": "ALL, or a currency code",
+              "pattern": "^(ALL|[A-Za-z]{3})$",
+              "title": "Currency",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 8,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpcomingMaturities"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Role not allowed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Validation failed"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Upcoming Maturities",
+        "tags": [
+          "dashboard"
         ]
       }
     },

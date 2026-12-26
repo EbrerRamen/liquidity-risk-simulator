@@ -6,7 +6,7 @@ import { buttonClass, Money, Table, Td, Th, THead, Tr } from "@/components/ui";
 import { daysBetween } from "@/lib/dates";
 import { toDecimal } from "@/lib/numbers";
 import { formatCompact, formatDate, formatDateShort, formatWeekday } from "@/lib/format";
-import type { DashboardFilters, ProjectionResponse } from "@/mocks/dashboard";
+import type { DashboardFilters, ProjectionResponse } from "@/api/dashboard";
 import { cardState, useProjection } from "../queries";
 
 interface Point {

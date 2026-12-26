@@ -49,7 +49,7 @@ _BAND_RANK = {b: i for i, b in enumerate(RiskBand)}
 # ---------- exposure, in the base currency at S_c(T0) ----------
 
 
-def _exposure_columns(ctx: Context) -> tuple[Any, Any, Any, list[Any]]:
+def exposure_columns(ctx: Context) -> tuple[Any, Any, Any, list[Any]]:
     """(funding, credit, open_deals) expressions per counterparty, and the outer joins they need."""
     rates = rates_table(ctx.business_date, ctx.base_currency)
     deals = (
@@ -92,7 +92,7 @@ def _exposure_columns(ctx: Context) -> tuple[Any, Any, Any, list[Any]]:
 
 
 def _base_query(ctx: Context) -> tuple[Select[Any], dict[str, Any]]:
-    funding, credit, open_deals, joins = _exposure_columns(ctx)
+    funding, credit, open_deals, joins = exposure_columns(ctx)
     stmt = select(Counterparty, funding.label("funding"), credit.label("credit"), open_deals.label("open_deals"))
     for target, on in joins:
         stmt = stmt.outerjoin(target, on)

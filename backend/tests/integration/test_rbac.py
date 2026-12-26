@@ -44,6 +44,17 @@ EXPECTED: dict[tuple[str, str], Access] = {
     ("GET", "/api/v1/system/info"): V,
     ("GET", "/api/v1/system/settings"): ADMIN,
     ("PATCH", "/api/v1/system/settings"): ADMIN,
+    # Dashboard (§4.3): everyone reads.
+    ("GET", "/api/v1/dashboard/kpis"): V,
+    ("GET", "/api/v1/dashboard/cash-flow-projection"): V,
+    ("GET", "/api/v1/dashboard/liquidity-history"): V,
+    ("GET", "/api/v1/dashboard/inflows-outflows"): V,
+    ("GET", "/api/v1/dashboard/maturity-schedule"): V,
+    ("GET", "/api/v1/dashboard/currency-distribution"): V,
+    ("GET", "/api/v1/dashboard/counterparty-concentration"): V,
+    ("GET", "/api/v1/dashboard/risk-distribution"): V,
+    ("GET", "/api/v1/dashboard/upcoming-maturities"): V,
+    ("GET", "/api/v1/dashboard/findings"): V,
     # Master data (§4.2): everyone reads and exports, analysts edit, admins hard-delete.
     ("GET", "/api/v1/counterparties"): V,
     ("GET", "/api/v1/counterparties/export.csv"): V,

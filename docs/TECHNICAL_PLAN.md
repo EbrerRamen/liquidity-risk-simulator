@@ -766,6 +766,15 @@ As built (M2.4):
 | `/dashboard/maturity-schedule?from&to` | Maturities by bucket, split by direction |
 | `/dashboard/risk-distribution` | Counterparties by risk band, anomalies by type |
 
+As built (M3.4, `backend/app/services/dashboard.py`):
+
+- T0 is always the business date: no `as_of` yet, because flow statuses have no history to replay. Instead of `from`/`to`, the endpoints take `horizon_days` (1–365, after T0) and `lookback_days` (1–365, up to and including T0), plus `currency=ALL|ISO`. ALL is consolidated in the base currency at S_c(T0); an ISO code is that currency's own position in its own units. Survival metrics and buffer breaches are reported for ALL only, since B_min is set on the consolidated position.
+- Also built: `/dashboard/upcoming-maturities?horizon_days&currency&limit` and `/dashboard/findings?horizon_days&currency` (rule-based checks: buffer breach, largest net outflow, single-name limit, overdue inflows). `inflows-outflows` picks weekly buckets once lookback + horizon exceeds 75 days unless `granularity` is given; actual weeks anchor back from T0, projected weeks forward.
+- L0 counts committed line headroom when `include_facilities_default` is on. A currency without an FX rate is left out of consolidated totals (and shown with a null base amount in `currency-distribution`) rather than guessed.
+- Actual flows and the cash history convert at each day's rate S_c(d) (§5.12); projections at S_c(T0). `available_liquidity_previous` is L0 at the previous business day: cash rebuilt from settled flows, securities and lines at today's values, converted at that day's rates.
+- Until later phases: `slci_30d_previous` and `active_scenarios` are null; risk counts use the analyst classification (`assessed: 0`, empty model bands, no disagreements) and `anomalies` is empty. Concentration counts inactive counterparties too, since deactivating a name doesn't remove what is still outstanding with it.
+- Ratios have 6 decimal places; money is rounded to the reporting currency's minor units.
+
 **Liquidity analysis** (query: `as_of`, `horizon_days ∈ {1,7,14,30,90}` or custom ≤ 365, `currency=ALL|ISO`, `granularity=day|week`, `include_facilities`, `include_forecast`)
 
 | Path | Returns |

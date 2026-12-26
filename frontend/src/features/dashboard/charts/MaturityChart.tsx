@@ -4,7 +4,7 @@ import { AXIS_TICK, C, ChartCard, ChartTooltipBox, Legend, MARK, niceScale, tick
 import { Money, Table, Td, Th, THead, Tr } from "@/components/ui";
 import { addDays } from "@/lib/dates";
 import { toDecimal } from "@/lib/numbers";
-import type { DashboardFilters, MaturityBucket } from "@/mocks/dashboard";
+import type { DashboardFilters, MaturityBucket } from "@/api/dashboard";
 import { cardState, useMaturitySchedule } from "../queries";
 
 interface Row extends MaturityBucket {
